@@ -102,15 +102,43 @@ if (!db.prepare('PRAGMA table_info(activities)').all().some(column => column.nam
 const configuredAdminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const configuredAdminPassword = process.env.ADMIN_PASSWORD || '';
 if (configuredAdminEmail) {
-  const existingAdmin = db.prepare('SELECT id FROM users WHERE lower(email)=?').get(configuredAdminEmail);
-  if (existingAdmin) db.prepare("UPDATE users SET role='admin',name='Zeus' WHERE id=?").run(existingAdmin.id);
-  else if (configuredAdminPassword) {
-    if (configuredAdminPassword.length < 10) throw new Error('ADMIN_PASSWORD must be at least 10 characters.');
+  if (configuredAdminPassword && (configuredAdminPassword.length < 10 || configuredAdminPassword.length > 200)) throw new Error('ADMIN_PASSWORD must be between 10 and 200 characters.');
+  const matchingAccount = db.prepare('SELECT id,role,email,salt,password_hash FROM users WHERE lower(email)=?').get(configuredAdminEmail);
+  const admins = db.prepare("SELECT id,role,email,salt,password_hash FROM users WHERE role='admin' ORDER BY id").all();
+  let adminAccount = matchingAccount?.role === 'admin' ? matchingAccount : null;
+  let adminConfigSafe = true;
+  if (matchingAccount && matchingAccount.role !== 'admin') {
+    if (admins.length) { console.error('ADMIN_EMAIL is used by a non-admin account; admin credentials were not changed.'); adminConfigSafe = false; }
+    adminAccount = matchingAccount;
+  }
+  if (!adminAccount && !matchingAccount && admins.length === 1) adminAccount = admins[0];
+  if (!adminAccount && !matchingAccount && admins.length > 1) { console.error('Multiple admin accounts exist; set ADMIN_EMAIL to one of their current email addresses before rotating credentials.'); adminConfigSafe = false; }
+  if (adminConfigSafe && adminAccount) {
+    const emailChanged = adminAccount.email.toLowerCase() !== configuredAdminEmail;
+    const roleChanged = adminAccount.role !== 'admin';
+    let passwordChanged = false;
+    let nextSalt = adminAccount.salt;
+    let nextHash = adminAccount.password_hash;
+    if (configuredAdminPassword) {
+      const candidateHash = Buffer.from(hashPassword(configuredAdminPassword, adminAccount.salt));
+      const storedHash = Buffer.from(adminAccount.password_hash);
+      passwordChanged = storedHash.length !== candidateHash.length || !crypto.timingSafeEqual(storedHash, candidateHash);
+      if (passwordChanged) {
+        nextSalt = crypto.randomBytes(16).toString('hex');
+        nextHash = hashPassword(configuredAdminPassword, nextSalt);
+      }
+    }
+    if (passwordChanged) {
+      db.prepare("UPDATE users SET name='Zeus',email=?,salt=?,password_hash=?,role='admin' WHERE id=?").run(configuredAdminEmail,nextSalt,nextHash,adminAccount.id);
+    } else {
+      db.prepare("UPDATE users SET name='Zeus',email=?,role='admin' WHERE id=?").run(configuredAdminEmail,adminAccount.id);
+    }
+    if (emailChanged || passwordChanged || roleChanged) db.prepare('DELETE FROM sessions WHERE user_id=?').run(adminAccount.id);
+  } else if (adminConfigSafe && !matchingAccount && configuredAdminPassword) {
     const adminSalt = crypto.randomBytes(16).toString('hex');
     db.prepare("INSERT INTO users(name,email,salt,password_hash,role) VALUES(?,?,?,?, 'admin')").run('Zeus',configuredAdminEmail,adminSalt,hashPassword(configuredAdminPassword,adminSalt));
   }
 }
-
 const foodSeeds = [
   ['Rolled oats','Grains','50 g',190,6.5,33,3.5],['Greek yogurt','Dairy','170 g',100,17,6,0],['Banana','Fruit','1 medium',105,1.3,27,0.4],
   ['Chicken breast','Protein','100 g',165,31,0,3.6],['Brown rice','Grains','1 cup cooked',216,5,45,1.8],['Avocado','Fruit','50 g',80,1,4.3,7.4],

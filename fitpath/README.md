@@ -40,8 +40,8 @@ Signup asks for a letters-only name, email, password confirmation, gender, date 
 
 The admin dashboard is available at /admin and uses the same sign-in as the main app. To grant admin access:
 1. Create or use the account that should administer Fitpath.
-2. In Render, open the service Environment settings and add ADMIN_EMAIL with that account's email. If there is no existing account yet, also set ADMIN_PASSWORD (at least 10 characters) to create the Zeus admin account securely at startup.
-3. Save and redeploy/restart the service. On startup, Fitpath promotes the matching account and sets its display name to Zeus. If no account exists, the two environment variables create it.
+2. In Render, open the service Environment settings and set ADMIN_EMAIL and ADMIN_PASSWORD. Use a memorable passphrase of at least 10 characters; keep it in Render and do not put it in source files.
+3. Save and redeploy/restart the service. Fitpath updates the matching admin, or rotates the sole existing admin to the new email and password. Credential changes invalidate that admin session. If no account exists, both variables create the Zeus admin account. With multiple admins, use one admin's current email. If the new email is already used by a non-admin account, startup logs the conflict and leaves credentials unchanged.
 4. Sign in at https://your-domain/admin.
 
 Admin access is checked by the server. Public signup cannot assign the admin role. The dashboard shows account totals and a user list; it does not expose passwords.
