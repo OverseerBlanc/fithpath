@@ -1,0 +1,252 @@
+FITPATH FITNESS TRACKER W2 - CHANGE LOG
+Markers: (+) added | (*) modified | (-) removed
+
+2026-10-31
+Removed
+(-) Cleared W2 test accounts, including Testing, and their linked sessions and records.
+(-) Removed email verification and Gmail setup after the workflow was canceled.
+Modified
+(*) Polished signup, sign-in, verification, and BMI labels.
+(*) Documented the API test fixture updates needed for the signup flow.
+Added
+(+) Added signup email/password confirmation, gender and BMI fields, and email verification with Gmail delivery.
+(+) Added Gmail API delivery for Render Free hosting.
+(+) Added regular-user sign-out confirmation.
+
+2026-11-05
+Removed
+(-) Reverted preset examples in workout and log fields; removed obsolete W1 startup instructions.
+Modified
+(*) Updated API test flows for signup, gender, and authenticated requests.
+Added
+(+) Added a portable PowerShell launcher and W2 startup instructions for Windows 10.
+(+) Added responsive hamburger navigation with accessible close controls.
+(+) Added muted suggestions in log fields and subtle text shadows to headings and buttons.
+
+2026-11-09
+Removed
+(-) None.
+Modified
+(*) Renamed the bootstrapped admin account to Zeus and updated Render setup instructions.
+Added
+(+) Added the /admin sign-in page, protected dashboard APIs, usage totals, and account list.
+
+2026-11-12
+Removed
+(-) Removed garbled UTF-8 text from the W2 interface.
+Modified
+(*) Added last-activity tracking and the admin Last activity column.
+(*) Replaced browser prompts with custom in-site confirmations for sign-out and deletion flows.
+(*) Restyled the account details control as a small inline chevron.
+Added
+(+) Added confirmed admin account deletion, removing linked sessions and fitness logs.
+(+) Added admin account search, activity filters, expandable profile details, and deletion history.
+
+2026-11-12
+Removed
+(-) Removed hydration navigation, dashboard and settings UI, water logging forms and APIs, water-related goals, and hydration styling.
+(-) Removed the water_logs table and existing water-log records, water goals, and water-goal account field during database migration.
+Modified
+(*) Updated profile, dashboard, account details, tests, and documentation to remove hydration references.
+Added
+(+) Added a startup migration that permanently deletes existing hydration records and related water goals, then reclaims the unused database space.
+
+2026-11-12
+Removed
+(-) Removed the Quick log button from Overview and its click handler.
+
+2026-11-12
+Modified
+(*) Added a required description field when logging an Other activity; custom names are saved, editable, and included in the Other filter.
+
+2026-11-13
+Modified
+(*) Restricted non-login and non-sign-up text fields across the W2 app and admin dashboard to letters, numbers, and spaces.
+
+2026-11-13
+Modified
+(*) Restricted number fields to numeric input and added red guidance below invalid text and number fields, excluding login and sign-up forms.
+
+2026-11-13
+Modified
+(*) Made sign-up name letters-only, required height and weight with numeric-only BMI calculation, and updated the README.
+
+2026-11-13
+Modified
+(*) Added stricter sign-up email format validation in the form and server.
+
+2026-11-13
+Modified
+(*) Removed workout duration from logging, editing, and history; require reps for each set, show set and rep totals, and preserve set details while editing.
+
+2026-11-13
+Removed
+(-) Removed the Rest timer button and timer behavior from the Workouts page.
+
+2026-11-13
+Modified
+(*) Added minutes/hours and km/miles/meters unit choices to activity logs, with conversions for summaries and saved entries.
+
+2026-11-13
+Modified
+(*) Added required date of birth to sign-up, block registrations under age 18 in the form and server, and updated the README.
+
+2026-11-13
+Added
+(+) Added custom confirmation dialogs before creating or updating activity, workout, food, measurement, sleep, and goal logs.
+
+2026-11-13
+Removed
+(-) Removed estimated active calories from activity logging, activity history, and the activity chart.
+
+2026-11-13
+Added
+(+) Added scrollable, prefix-filtered Lifting-library suggestions to workout names and exercise sets.
+
+(+) Expanded the exercise library with more than 100 common strength movements across back, chest, shoulders, biceps, triceps, core and abs, legs, glutes, calves, forearms, and full body.
+
+(+) Arranged the Exercise Library in a four-column, four-row scrollable grid.
+
+2026-11-13
+Modified
+(*) Resized the four Overview summary cards to evenly fill the available row width.
+
+2026-11-13
+Added
+(+) Added per-user profile pages with editable personal details, age, measurements, BMI, account age, and daily targets.
+
+2026-11-13
+Modified
+(*) Replaced Goals & Settings with a dedicated Settings page and moved daily targets out of the profile view.
+
+2026-11-13
+Added
+(+) Added a per-user dark mode setting that saves to the account and applies across pages.
+2026-11-13
+Modified
+(*) Moved daily target controls from Settings to the Profile page.
+
+2026-11-29
+Modified
+(*) Updated admin bootstrap to rotate the sole existing admin email and password from Render environment variables, invalidate its sessions, and document the process.
+
+2026-12-02
+Added
+(+) Added a FitPath favicon to the main and admin pages.
+
+2026-12-02
+Added
+(+) Added a sleep-duration rating to recent sleep logs: below 7 hours, 7–9 hours, or over 9 hours, with an explanatory note.
+2026-12-02
+Modified
+(*) Enlarged the desktop interface across normal user pages for easier reading; the page can scroll vertically as needed.
+2026-12-02
+Modified
+(*) Made goal units automatic by track, clarified weekly targets, and made weight goal progress work toward higher or lower target weights.
+2026-12-02
+Modified
+(*) Set goal units to Target Weight, Total Sets per week, or How many minutes per session, and updated progress calculations to match.
+2026-12-02
+Modified
+(*) Restored weight, workout, and activity goals to kg, sessions per week, and total minutes per week.
+2026-12-02
+Modified
+(*) Changed preset goal units to static, non-interactive text while keeping their values in goal submissions.
+2026-12-02
+Modified
+(*) Limited food servings to 0.5–5 in half-serving steps and matched server validation.
+2026-12-02
+Added
+(+) Added 36 common foods across grains, beans, fruit, vegetables, dairy, proteins, nuts, and seeds.
+Modified
+(*) Made the food library a scrollable 4-column grid with 3 visible rows.
+2026-12-02
+Added
+(+) Added a YouTube tutorial search popup to every exercise library card.
+2026-12-02
+Modified
+(*) Color-coded Beginner, Intermediate, and Advanced difficulty badges in the exercise library.
+2026-12-02
+Added
+(+) Added exercise sorting by difficulty or name; the default is Beginner to Advanced.
+2026-12-02
+Added
+(+) Added lazy-loaded Wikimedia Commons food photos with visible source and license credits.
+(+) Added food sorting by protein and calories in ascending or descending order.
+Modified
+(*) Expanded the scrollable food cards to fit photos while keeping three visible rows.
+2026-12-02
+Modified
+(*) Stacked food and exercise library controls on narrow screens to prevent overflow.
+2026-12-02
+Modified
+(*) Start lazy-loading food library photos when the Nutrition tab opens.
+
+2026-12-02
+Removed
+(-) Removed food photos and external image credits from the food library.
+Modified
+(*) Restored compact food cards while keeping protein and calorie sorting and the scrollable 4-column, 3-row grid.
+
+2026-12-02
+Modified
+(*) Fixed the food card template syntax so the app script loads after removing photos.
+
+2026-12-02
+Added
+(+) Added account profile photos chosen from a user's device, resized and saved to their account.
+(+) Added weekly workout and active-minute targets with a seven-day profile activity summary.
+Modified
+(*) Expanded profile details, measurement links, and personal target layout.
+
+2026-12-02
+Modified
+(*) Refresh exercise and food libraries when their pages open, and isolate view errors so one profile issue cannot blank the library panels.
+(*) Show a clear message when the food catalog returns no items.
+
+2026-12-02
+Modified
+(*) Replaced user-selected sleep quality with an automatic FitPath rating based on logged sleep duration.
+(*) Updated sleep history to show the calculated rating and clarified that energy remains self-reported.
+
+2026-12-02
+Modified
+(*) Changed the automatic FitPath sleep rating to a 1–5 scale, with 5 for 7–9 hours and lower scores as duration moves further outside the range.
+
+2026-12-02
+Modified
+(*) Limited sign-up and profile gender choices and validation to Female or Male.
+
+2026-12-02
+Added
+(+) Added a personal nightly sleep target in hours to Profile > Personal targets.
+Modified
+(*) Based the automatic sleep rating on each user's saved target in the form, history, and server calculation.
+
+2026-12-02
+Modified
+(*) Removed the redundant visible Unit row from the personal goal form; target labels retain the units.
+
+2026-12-02
+Modified
+(*) Removed exercise suggestions from Workout name; exercise search remains in Exercise sets.
+
+2026-12-02
+Modified
+(*) Hide kg for bodyweight/no-load exercises; keep it for exercises normally performed with resistance loads.
+
+2026-12-02
+Modified
+(*) Removed the Add a goal button from Progress; goal targets remain visible there.
+
+2026-12-02
+Modified
+(*) Hid the gender placeholder from the dropdown list; Female and Male remain the selectable options.
+
+2026-12-02
+Modified
+(*) Removed the duplicate Edit details & measurements button from Profile; kept Edit profile.
+
+2026-12-02
+Modified
+(*) Removed the leftover Profile button handler that crashed startup after its button was removed.
