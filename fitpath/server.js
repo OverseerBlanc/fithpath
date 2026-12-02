@@ -374,7 +374,7 @@ function activityDistance(value, unit) {
 }
 function goalUnit(metric) { return metric==='weight_kg'?'kg':metric==='workout_sessions'?'sessions per week':'minutes per week'; }
 function goalTarget(value,metric) { return number(value,1,metric==='weight_kg'?500:100000,'Target'); }
-function sleepQualityFromTimes(bedtime,waketime){const [bedHour,bedMinute]=bedtime.split(':').map(Number),[wakeHour,wakeMinute]=waketime.split(':').map(Number);let minutes=wakeHour*60+wakeMinute-(bedHour*60+bedMinute);if(minutes<=0)minutes+=1440;const hours=minutes/60;return hours<7?1:hours<=9?5:2;}
+function sleepQualityFromTimes(bedtime,waketime){const [bedHour,bedMinute]=bedtime.split(':').map(Number),[wakeHour,wakeMinute]=waketime.split(':').map(Number);let minutes=wakeHour*60+wakeMinute-(bedHour*60+bedMinute);if(minutes<=0)minutes+=1440;const hours=minutes/60;return hours>=7&&hours<=9?5:(hours>=6&&hours<7||hours>9&&hours<=10)?4:(hours>=5&&hours<6||hours>10&&hours<=11)?3:(hours>=4&&hours<5||hours>11&&hours<=12)?2:1;}
 function string(value, max, label, optional = false) { const s = String(value ?? '').trim(); if (!s && optional) return ''; if (!s || s.length > max) throw new ValidationError(`${label} is required and must be under ${max} characters.`); return s; }
 const today = () => new Date().toISOString().slice(0,10);
 function localTimestamp(date = today()) { return `${date}T${new Date().toISOString().slice(11,19)}Z`; }
