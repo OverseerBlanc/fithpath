@@ -159,8 +159,46 @@ const exerciseSeeds = [
   ['Bicep curl','Arms','Dumbbell','Beginner','Curl without swinging, then lower with control.'],
   ['Glute bridge','Glutes','Bodyweight','Beginner','Drive through your heels and squeeze your glutes at the top.']
 ];
+const additionalFoodSeeds = [
+  ['Quinoa','Grains','1 cup cooked',222,8.1,39.4,3.6],
+  ['Whole-wheat pasta','Grains','1 cup cooked',174,7.5,37.2,0.8],
+  ['Pearled barley','Grains','1 cup cooked',193,3.5,44.3,0.7],
+  ['Baked sweet potato','Vegetable','1 medium',103,2.3,24,0.2],
+  ['Sweet corn','Vegetable','1 cup cooked',143,5.1,31.3,2.2],
+  ['Whole-wheat pita','Grains','1 small',170,6,35,1.5],
+  ['Lentils','Beans & lentils','1 cup cooked',230,18,40,0.8],
+  ['Chickpeas','Beans & lentils','1 cup cooked',269,14.5,45,4.2],
+  ['Black beans','Beans & lentils','1 cup cooked',227,15,41,0.9],
+  ['Edamame','Beans & lentils','1 cup cooked',188,18.5,13.8,8],
+  ['Firm tofu','Protein','100 g',144,17,3,9],
+  ['Turkey breast','Protein','100 g cooked',135,30,0,1.5],
+  ['Tuna, canned in water','Protein','100 g drained',116,25.5,0,0.8],
+  ['Cottage cheese, 2%','Dairy','1/2 cup',90,12.4,4.1,2.5],
+  ['Low-fat milk','Dairy','1 cup',102,8.2,12.2,2.4],
+  ['Plain kefir','Dairy','1 cup',110,9.2,12,2],
+  ['Apple','Fruit','1 medium',95,0.5,25,0.3],
+  ['Orange','Fruit','1 medium',62,1.2,15.4,0.2],
+  ['Strawberries','Fruit','1 cup',49,1,11.7,0.5],
+  ['Kiwi','Fruit','1 medium',42,0.8,10,0.4],
+  ['Mango','Fruit','1 cup sliced',99,1.4,25,0.6],
+  ['Pear','Fruit','1 medium',101,0.6,27,0.2],
+  ['Broccoli','Vegetable','1 cup cooked',55,3.7,11.2,0.6],
+  ['Carrot','Vegetable','1 medium',25,0.6,6,0.1],
+  ['Tomato','Vegetable','1 medium',22,1.1,4.8,0.2],
+  ['Red bell pepper','Vegetable','1 cup sliced',39,1.5,9,0.4],
+  ['Cucumber','Vegetable','1 cup sliced',16,0.7,3.8,0.1],
+  ['Cauliflower','Vegetable','1 cup cooked',29,2.3,5.3,0.6],
+  ['Mushrooms','Vegetable','1 cup cooked',44,3.4,8,0.4],
+  ['Zucchini','Vegetable','1 cup cooked',27,2,5,0.6],
+  ['Walnuts','Nuts & seeds','28 g',185,4.3,3.9,18.5],
+  ['Chia seeds','Nuts & seeds','2 tbsp',138,4.7,12.3,8.7],
+  ['Pumpkin seeds','Nuts & seeds','28 g',159,8.5,4.2,13.9],
+  ['Sunflower seeds','Nuts & seeds','28 g',165,5.5,6.5,14.1],
+  ['Peanut butter','Nuts & seeds','1 tbsp',94,3.5,3.2,8],
+  ['Hummus','Beans & lentils','2 tbsp',70,2,4,5]
+];
 const insertFood = db.prepare('INSERT OR IGNORE INTO foods(name,category,serving,calories,protein,carbs,fat) VALUES(?,?,?,?,?,?,?)');
-for (const row of foodSeeds) insertFood.run(...row);
+for (const row of [...foodSeeds,...additionalFoodSeeds]) insertFood.run(...row);
 const additionalExerciseSeeds = [
   ['Pull-up','Back','Pull-up bar','Intermediate','Hang from the bar, pull your chest upward, then lower with control.'],
   ['Chin-up','Back','Pull-up bar','Intermediate','Use an underhand grip, pull your chin above the bar, then lower slowly.'],
