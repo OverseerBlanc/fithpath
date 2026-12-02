@@ -409,7 +409,7 @@ async function handle(req,res) {
         if(!isValidEmailAddress(email))return json(res,400,{error:'Enter a valid email address, such as name@example.com.'});
         if(typeof body.password!=='string'||body.password.length<10||body.password.length>200)return json(res,400,{error:'Password must be at least 10 characters.'});
         if(body.password!==body.confirm_password)return json(res,400,{error:'Passwords do not match.'});
-        const gender=string(body.gender,40,'Gender');if(!['Female','Male','Non-binary','Prefer not to say'].includes(gender))return json(res,400,{error:'Choose a gender option.'});
+        const gender=string(body.gender,40,'Gender');if(!['Female','Male'].includes(gender))return json(res,400,{error:'Choose a gender option.'});
         const heightText=String(body.height_cm??''),weightText=String(body.weight_kg??'');if(!/^\d+(?:\.\d+)?$/.test(heightText)||!/^\d+(?:\.\d+)?$/.test(weightText))return json(res,400,{error:'Enter height and weight using numbers only.'});const height=number(heightText,100,250,'Height'),weight=number(weightText,20,500,'Weight');const bmi=Number((weight/((height/100)**2)).toFixed(1));
         const salt=crypto.randomBytes(16).toString('hex');let userId;
         try{const result=db.prepare('INSERT INTO users(name,email,salt,password_hash,gender,height_cm,weight_kg,bmi,birth_date) VALUES(?,?,?,?,?,?,?,?,?)').run(name,email,salt,hashPassword(body.password,salt),gender,height,weight,bmi,birthDate);userId=Number(result.lastInsertRowid);}catch(error){if(String(error.message).includes('UNIQUE'))return json(res,409,{error:'An account with that email already exists.'});throw error;}
@@ -444,7 +444,7 @@ async function handle(req,res) {
       }
       if (route === '/api/profile/details' && req.method === 'PATCH') {
         const b=await readBody(req);const name=string(b.name,80,'Name');if(!/^[\p{L}]+(?: +[\p{L}]+)*$/u.test(name))throw new ValidationError('Your name can contain letters and spaces only.');
-        const gender=string(b.gender,40,'Gender');if(!['Female','Male','Non-binary','Prefer not to say'].includes(gender))throw new ValidationError('Choose a gender option.');
+        const gender=string(b.gender,40,'Gender');if(!['Female','Male'].includes(gender))throw new ValidationError('Choose a gender option.');
         const birthDate=String(b.birth_date??'');if(!validDate(birthDate))throw new ValidationError('Enter a valid date of birth.');if(!isAtLeast18(birthDate))throw new ValidationError('Your date of birth must show that you are at least 18.');
         const height=number(b.height_cm,100,250,'Height'),weight=number(b.weight_kg,20,500,'Weight'),bmi=Number((weight/((height/100)**2)).toFixed(1));
         db.prepare('UPDATE users SET name=?,gender=?,birth_date=?,height_cm=?,weight_kg=?,bmi=? WHERE id=?').run(name,gender,birthDate,height,weight,bmi,user.id);
