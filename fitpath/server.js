@@ -374,6 +374,7 @@ function activityDistance(value, unit) {
 }
 function goalUnit(metric) { return metric==='weight_kg'?'kg':metric==='workout_sessions'?'sessions per week':'minutes per week'; }
 function goalTarget(value,metric) { return number(value,1,metric==='weight_kg'?500:100000,'Target'); }
+function sleepQualityFromTimes(bedtime,waketime){const [bedHour,bedMinute]=bedtime.split(':').map(Number),[wakeHour,wakeMinute]=waketime.split(':').map(Number);let minutes=wakeHour*60+wakeMinute-(bedHour*60+bedMinute);if(minutes<=0)minutes+=1440;const hours=minutes/60;return hours<7?1:hours<=9?5:2;}
 function string(value, max, label, optional = false) { const s = String(value ?? '').trim(); if (!s && optional) return ''; if (!s || s.length > max) throw new ValidationError(`${label} is required and must be under ${max} characters.`); return s; }
 const today = () => new Date().toISOString().slice(0,10);
 function localTimestamp(date = today()) { return `${date}T${new Date().toISOString().slice(11,19)}Z`; }
@@ -499,8 +500,8 @@ async function handle(req,res) {
       }
       if (route === '/api/sleep-logs' && req.method === 'POST') {
         const b=await readBody(req); if (!validDate(b.date)) throw new ValidationError('Choose a valid sleep date.');
-        const bedtime=string(b.bedtime,5,'Bedtime'),waketime=string(b.waketime,5,'Wake time'); if (!/^\d{2}:\d{2}$/.test(bedtime)||!/^\d{2}:\d{2}$/.test(waketime)) throw new ValidationError('Enter valid bed and wake times.');
-        const quality=number(b.quality,1,5,'Sleep quality'),energy=number(b.energy,1,5,'Energy'); const notes=string(b.notes,500,'Notes',true);
+        const bedtime=string(b.bedtime,5,'Bedtime'),waketime=string(b.waketime,5,'Wake time'); if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(bedtime)||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(waketime)) throw new ValidationError('Enter valid bed and wake times.');
+        const quality=sleepQualityFromTimes(bedtime,waketime),energy=number(b.energy,1,5,'Energy'); const notes=string(b.notes,500,'Notes',true);
         db.prepare('INSERT INTO sleep_logs(user_id,sleep_date,bedtime,waketime,quality,energy,notes) VALUES(?,?,?,?,?,?,?)').run(user.id,b.date,bedtime,waketime,quality,energy,notes); return json(res,201,{ok:true});
       }
       if (route === '/api/goals' && req.method === 'POST') {
@@ -528,7 +529,7 @@ async function handle(req,res) {
         }else if(kind==='body'){
           const weight=number(b.weight_kg,20,500,'Weight'),waist=number(b.waist_cm,20,300,'Waist',true),hip=number(b.hip_cm,20,300,'Hip',true),date=validDate(b.date)?b.date:today();db.prepare('UPDATE body_metrics SET weight_kg=?,waist_cm=?,hip_cm=?,logged_at=? WHERE id=? AND user_id=?').run(weight,waist,hip,localTimestamp(date),id,user.id);
         }else if(kind==='sleep'){
-          if(!validDate(b.date))throw new ValidationError('Choose a valid sleep date.');const bedtime=string(b.bedtime,5,'Bedtime'),waketime=string(b.waketime,5,'Wake time');if(!/^\d{2}:\d{2}$/.test(bedtime)||!/^[0-2]\d:[0-5]\d$/.test(waketime)||!/^[0-2]\d:[0-5]\d$/.test(bedtime))throw new ValidationError('Enter valid bed and wake times.');const quality=number(b.quality,1,5,'Sleep quality'),energy=number(b.energy,1,5,'Energy'),notes=string(b.notes,500,'Notes',true);db.prepare('UPDATE sleep_logs SET sleep_date=?,bedtime=?,waketime=?,quality=?,energy=?,notes=? WHERE id=? AND user_id=?').run(b.date,bedtime,waketime,quality,energy,notes,id,user.id);
+          if(!validDate(b.date))throw new ValidationError('Choose a valid sleep date.');const bedtime=string(b.bedtime,5,'Bedtime'),waketime=string(b.waketime,5,'Wake time');if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(bedtime)||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(waketime))throw new ValidationError('Enter valid bed and wake times.');const quality=sleepQualityFromTimes(bedtime,waketime),energy=number(b.energy,1,5,'Energy'),notes=string(b.notes,500,'Notes',true);db.prepare('UPDATE sleep_logs SET sleep_date=?,bedtime=?,waketime=?,quality=?,energy=?,notes=? WHERE id=? AND user_id=?').run(b.date,bedtime,waketime,quality,energy,notes,id,user.id);
         }else if(kind==='goal'){
           const title=string(b.title,100,'Goal'),metric=['activity_minutes','weight_kg','workout_sessions'].includes(b.metric)?b.metric:'activity_minutes',target=goalTarget(b.target,metric),unit=goalUnit(metric),deadline=b.deadline&&validDate(b.deadline)?b.deadline:null;db.prepare('UPDATE goals SET title=?,metric=?,target=?,unit=?,deadline=? WHERE id=? AND user_id=?').run(title,metric,target,unit,deadline,id,user.id);
         }else{
