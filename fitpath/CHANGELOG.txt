@@ -262,3 +262,7 @@ Modified
 2026-12-02
 Modified
 (*) Added a second browser image decoder and delayed file reset to fix PNG upload failures.
+
+2026-12-02
+Modified
+(*) Restored the Choose photo button handler and removed a duplicate file-change listener.
