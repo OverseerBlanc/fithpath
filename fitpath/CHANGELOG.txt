@@ -254,3 +254,7 @@ Modified
 2026-12-02
 Modified
 (*) Added profile age/date formatting so saved account details render; renamed Profile weight to Weight.
+
+2026-12-02
+Modified
+(*) Expanded profile photo resize/compression fallbacks for PNG and other image uploads.
