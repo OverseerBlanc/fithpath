@@ -18,7 +18,7 @@ db.exec(`
     id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
     salt TEXT NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user',
     steps_goal INTEGER NOT NULL DEFAULT 8000,
-    calories_goal INTEGER NOT NULL DEFAULT 2000, weekly_workout_goal INTEGER NOT NULL DEFAULT 3, weekly_active_minutes_goal INTEGER NOT NULL DEFAULT 150, gender TEXT, height_cm REAL, weight_kg REAL, bmi REAL, birth_date TEXT,
+    calories_goal INTEGER NOT NULL DEFAULT 2000, weekly_workout_goal INTEGER NOT NULL DEFAULT 3, weekly_active_minutes_goal INTEGER NOT NULL DEFAULT 150, sleep_goal_hours REAL NOT NULL DEFAULT 8, gender TEXT, height_cm REAL, weight_kg REAL, bmi REAL, birth_date TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
   CREATE TABLE IF NOT EXISTS admin_actions (
@@ -96,7 +96,7 @@ if (priorWaterTable || priorWaterGoal || priorWaterGoals) {
   db.exec('VACUUM; PRAGMA wal_checkpoint(TRUNCATE);');
 }
 const userColumns = new Set(db.prepare('PRAGMA table_info(users)').all().map(column => column.name));
-for (const [name, declaration] of [['weekly_workout_goal','INTEGER NOT NULL DEFAULT 3'],['weekly_active_minutes_goal','INTEGER NOT NULL DEFAULT 150'],['gender','TEXT'],['height_cm','REAL'],['weight_kg','REAL'],['bmi','REAL'],['birth_date','TEXT'],['last_active_at','TEXT'],['theme',"TEXT NOT NULL DEFAULT 'light'"]]) {
+for (const [name, declaration] of [['weekly_workout_goal','INTEGER NOT NULL DEFAULT 3'],['weekly_active_minutes_goal','INTEGER NOT NULL DEFAULT 150'],['sleep_goal_hours','REAL NOT NULL DEFAULT 8'],['gender','TEXT'],['height_cm','REAL'],['weight_kg','REAL'],['bmi','REAL'],['birth_date','TEXT'],['last_active_at','TEXT'],['theme',"TEXT NOT NULL DEFAULT 'light'"]]) {
   if (!userColumns.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${declaration}`);
 }
 if (!db.prepare('PRAGMA table_info(activities)').all().some(column => column.name === 'steps')) db.exec('ALTER TABLE activities ADD COLUMN steps INTEGER');
@@ -330,7 +330,7 @@ function cookieToken(req) { const match = (req.headers.cookie || '').match(/(?:^
 function currentUser(req) {
   const token = cookieToken(req); if (!token) return null;
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-  const row = db.prepare('SELECT users.id, users.name, users.email, users.role, users.steps_goal, users.calories_goal, users.weekly_workout_goal, users.weekly_active_minutes_goal, users.gender, users.height_cm, users.weight_kg, users.bmi, users.birth_date, users.created_at, users.theme, (SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?').get(tokenHash, Date.now());
+  const row = db.prepare('SELECT users.id, users.name, users.email, users.role, users.steps_goal, users.calories_goal, users.weekly_workout_goal, users.weekly_active_minutes_goal, users.sleep_goal_hours, users.gender, users.height_cm, users.weight_kg, users.bmi, users.birth_date, users.created_at, users.theme, (SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?').get(tokenHash, Date.now());
   if (row) db.prepare('UPDATE users SET last_active_at=? WHERE id=?').run(new Date().toISOString(), row.id);
   return row || null;
 }
@@ -374,7 +374,7 @@ function activityDistance(value, unit) {
 }
 function goalUnit(metric) { return metric==='weight_kg'?'kg':metric==='workout_sessions'?'sessions per week':'minutes per week'; }
 function goalTarget(value,metric) { return number(value,1,metric==='weight_kg'?500:100000,'Target'); }
-function sleepQualityFromTimes(bedtime,waketime){const [bedHour,bedMinute]=bedtime.split(':').map(Number),[wakeHour,wakeMinute]=waketime.split(':').map(Number);let minutes=wakeHour*60+wakeMinute-(bedHour*60+bedMinute);if(minutes<=0)minutes+=1440;const hours=minutes/60;return hours>=7&&hours<=9?5:(hours>=6&&hours<7||hours>9&&hours<=10)?4:(hours>=5&&hours<6||hours>10&&hours<=11)?3:(hours>=4&&hours<5||hours>11&&hours<=12)?2:1;}
+function sleepQualityFromTimes(bedtime,waketime,targetHours=8){const [bedHour,bedMinute]=bedtime.split(':').map(Number),[wakeHour,wakeMinute]=waketime.split(':').map(Number);let minutes=wakeHour*60+wakeMinute-(bedHour*60+bedMinute);if(minutes<=0)minutes+=1440;const hours=minutes/60,deviation=Math.abs(hours-targetHours);return deviation<=1?5:deviation<=2?4:deviation<=3?3:deviation<=4?2:1;}
 function string(value, max, label, optional = false) { const s = String(value ?? '').trim(); if (!s && optional) return ''; if (!s || s.length > max) throw new ValidationError(`${label} is required and must be under ${max} characters.`); return s; }
 const today = () => new Date().toISOString().slice(0,10);
 function localTimestamp(date = today()) { return `${date}T${new Date().toISOString().slice(11,19)}Z`; }
@@ -413,7 +413,7 @@ async function handle(req,res) {
         const heightText=String(body.height_cm??''),weightText=String(body.weight_kg??'');if(!/^\d+(?:\.\d+)?$/.test(heightText)||!/^\d+(?:\.\d+)?$/.test(weightText))return json(res,400,{error:'Enter height and weight using numbers only.'});const height=number(heightText,100,250,'Height'),weight=number(weightText,20,500,'Weight');const bmi=Number((weight/((height/100)**2)).toFixed(1));
         const salt=crypto.randomBytes(16).toString('hex');let userId;
         try{const result=db.prepare('INSERT INTO users(name,email,salt,password_hash,gender,height_cm,weight_kg,bmi,birth_date) VALUES(?,?,?,?,?,?,?,?,?)').run(name,email,salt,hashPassword(body.password,salt),gender,height,weight,bmi,birthDate);userId=Number(result.lastInsertRowid);}catch(error){if(String(error.message).includes('UNIQUE'))return json(res,409,{error:'An account with that email already exists.'});throw error;}
-        const user=db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(userId);
+        const user=db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,sleep_goal_hours,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(userId);
         return json(res,201,{user});
       }
       if (route === '/api/login' && req.method === 'POST') {
@@ -422,7 +422,7 @@ async function handle(req,res) {
         const token = crypto.randomBytes(32).toString('base64url'); const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
         db.prepare('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)').run(tokenHash,row.id,Date.now()+30*86400000);
         db.prepare('UPDATE users SET last_active_at=? WHERE id=?').run(new Date().toISOString(),row.id);
-        const user = db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(row.id);
+        const user = db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,sleep_goal_hours,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(row.id);
         return json(res,200,{user},{'Set-Cookie':`fitpath_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000${SECURE_COOKIE}`});
       }
       if (route === '/api/logout' && req.method === 'POST') {
@@ -448,18 +448,18 @@ async function handle(req,res) {
         const birthDate=String(b.birth_date??'');if(!validDate(birthDate))throw new ValidationError('Enter a valid date of birth.');if(!isAtLeast18(birthDate))throw new ValidationError('Your date of birth must show that you are at least 18.');
         const height=number(b.height_cm,100,250,'Height'),weight=number(b.weight_kg,20,500,'Weight'),bmi=Number((weight/((height/100)**2)).toFixed(1));
         db.prepare('UPDATE users SET name=?,gender=?,birth_date=?,height_cm=?,weight_kg=?,bmi=? WHERE id=?').run(name,gender,birthDate,height,weight,bmi,user.id);
-        const updated=db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(user.id);
+        const updated=db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,sleep_goal_hours,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(user.id);
         return json(res,200,{user:updated});
       }
       if (route === '/api/settings' && req.method === 'PATCH') {
         const b=await readBody(req);const theme=String(b.theme??'');if(!['light','dark'].includes(theme))throw new ValidationError('Choose light or dark mode.');
         db.prepare('UPDATE users SET theme=? WHERE id=?').run(theme,user.id);
-        return json(res,200,{user:db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(user.id)});
+        return json(res,200,{user:db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,sleep_goal_hours,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(user.id)});
       }
       if (route === '/api/profile' && req.method === 'PATCH') {
-        const b=await readBody(req); const steps_goal=number(b.steps_goal,500,100000,'Step goal'); const calories_goal=number(b.calories_goal,500,10000,'Calorie goal');const weekly_workout_goal=number(b.weekly_workout_goal,1,21,'Weekly workout goal');const weekly_active_minutes_goal=number(b.weekly_active_minutes_goal,1,10080,'Weekly active minutes goal');
-        db.prepare('UPDATE users SET steps_goal=?,calories_goal=?,weekly_workout_goal=?,weekly_active_minutes_goal=? WHERE id=?').run(steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,user.id);
-        return json(res,200,{user:db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(user.id)});
+        const b=await readBody(req); const steps_goal=number(b.steps_goal,500,100000,'Step goal'); const calories_goal=number(b.calories_goal,500,10000,'Calorie goal');const weekly_workout_goal=number(b.weekly_workout_goal,1,21,'Weekly workout goal');const weekly_active_minutes_goal=number(b.weekly_active_minutes_goal,1,10080,'Weekly active minutes goal');const sleep_goal_hours=number(b.sleep_goal_hours,1,16,'Sleep target');if(!Number.isInteger(sleep_goal_hours*2))throw new ValidationError('Sleep target must use half-hour increments.');
+        db.prepare('UPDATE users SET steps_goal=?,calories_goal=?,weekly_workout_goal=?,weekly_active_minutes_goal=?,sleep_goal_hours=? WHERE id=?').run(steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,sleep_goal_hours,user.id);
+        return json(res,200,{user:db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,sleep_goal_hours,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(user.id)});
       }
       if (route === '/api/account' && req.method === 'DELETE') {
         const b=await readBody(req); const row=db.prepare('SELECT salt,password_hash FROM users WHERE id=?').get(user.id);
@@ -501,7 +501,7 @@ async function handle(req,res) {
       if (route === '/api/sleep-logs' && req.method === 'POST') {
         const b=await readBody(req); if (!validDate(b.date)) throw new ValidationError('Choose a valid sleep date.');
         const bedtime=string(b.bedtime,5,'Bedtime'),waketime=string(b.waketime,5,'Wake time'); if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(bedtime)||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(waketime)) throw new ValidationError('Enter valid bed and wake times.');
-        const quality=sleepQualityFromTimes(bedtime,waketime),energy=number(b.energy,1,5,'Energy'); const notes=string(b.notes,500,'Notes',true);
+        const quality=sleepQualityFromTimes(bedtime,waketime,user.sleep_goal_hours),energy=number(b.energy,1,5,'Energy'); const notes=string(b.notes,500,'Notes',true);
         db.prepare('INSERT INTO sleep_logs(user_id,sleep_date,bedtime,waketime,quality,energy,notes) VALUES(?,?,?,?,?,?,?)').run(user.id,b.date,bedtime,waketime,quality,energy,notes); return json(res,201,{ok:true});
       }
       if (route === '/api/goals' && req.method === 'POST') {
@@ -529,7 +529,7 @@ async function handle(req,res) {
         }else if(kind==='body'){
           const weight=number(b.weight_kg,20,500,'Weight'),waist=number(b.waist_cm,20,300,'Waist',true),hip=number(b.hip_cm,20,300,'Hip',true),date=validDate(b.date)?b.date:today();db.prepare('UPDATE body_metrics SET weight_kg=?,waist_cm=?,hip_cm=?,logged_at=? WHERE id=? AND user_id=?').run(weight,waist,hip,localTimestamp(date),id,user.id);
         }else if(kind==='sleep'){
-          if(!validDate(b.date))throw new ValidationError('Choose a valid sleep date.');const bedtime=string(b.bedtime,5,'Bedtime'),waketime=string(b.waketime,5,'Wake time');if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(bedtime)||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(waketime))throw new ValidationError('Enter valid bed and wake times.');const quality=sleepQualityFromTimes(bedtime,waketime),energy=number(b.energy,1,5,'Energy'),notes=string(b.notes,500,'Notes',true);db.prepare('UPDATE sleep_logs SET sleep_date=?,bedtime=?,waketime=?,quality=?,energy=?,notes=? WHERE id=? AND user_id=?').run(b.date,bedtime,waketime,quality,energy,notes,id,user.id);
+          if(!validDate(b.date))throw new ValidationError('Choose a valid sleep date.');const bedtime=string(b.bedtime,5,'Bedtime'),waketime=string(b.waketime,5,'Wake time');if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(bedtime)||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(waketime))throw new ValidationError('Enter valid bed and wake times.');const quality=sleepQualityFromTimes(bedtime,waketime,user.sleep_goal_hours),energy=number(b.energy,1,5,'Energy'),notes=string(b.notes,500,'Notes',true);db.prepare('UPDATE sleep_logs SET sleep_date=?,bedtime=?,waketime=?,quality=?,energy=?,notes=? WHERE id=? AND user_id=?').run(b.date,bedtime,waketime,quality,energy,notes,id,user.id);
         }else if(kind==='goal'){
           const title=string(b.title,100,'Goal'),metric=['activity_minutes','weight_kg','workout_sessions'].includes(b.metric)?b.metric:'activity_minutes',target=goalTarget(b.target,metric),unit=goalUnit(metric),deadline=b.deadline&&validDate(b.deadline)?b.deadline:null;db.prepare('UPDATE goals SET title=?,metric=?,target=?,unit=?,deadline=? WHERE id=? AND user_id=?').run(title,metric,target,unit,deadline,id,user.id);
         }else{
