@@ -439,7 +439,7 @@ async function handle(req,res) {
         return json(res,201,{ok:true});
       }
       if (route === '/api/food-logs' && req.method === 'POST') {
-        const b=await readBody(req); const foodId=number(b.food_id,1,1000000,'Food'); const servings=number(b.servings,0.05,50,'Servings'); const meal=['Breakfast','Lunch','Dinner','Snack'].includes(b.meal)?b.meal:'Snack'; const date=validDate(b.date)?b.date:today();
+        const b=await readBody(req); const foodId=number(b.food_id,1,1000000,'Food'); const servings=number(b.servings,0.5,5,'Servings'); const meal=['Breakfast','Lunch','Dinner','Snack'].includes(b.meal)?b.meal:'Snack'; const date=validDate(b.date)?b.date:today();
         const food=db.prepare('SELECT id FROM foods WHERE id=?').get(foodId); if (!food) throw new ValidationError('Choose a food from the list.');
         db.prepare('INSERT INTO food_logs(user_id,food_id,meal,servings,logged_at) VALUES(?,?,?,?,?)').run(user.id,foodId,meal,servings,localTimestamp(date)); return json(res,201,{ok:true});
       }
@@ -473,7 +473,7 @@ async function handle(req,res) {
           if(!validDate(b.date))throw new ValidationError('Choose a valid activity date.');const type=b.type==='Other'?`Other: ${string(b.other_activity,33,'Activity description')}`:string(b.type,40,'Activity'),duration=activityDuration(b.duration,b.duration_unit),distance=activityDistance(b.distance,b.distance_unit),steps=number(b.steps,0,200000,'Steps',true),intensity=['Easy','Moderate','Hard'].includes(b.intensity)?b.intensity:'Moderate',notes=string(b.notes,500,'Notes',true);
           db.prepare('UPDATE activities SET activity_type=?,activity_date=?,duration_min=?,duration_unit=?,distance_km=?,distance_unit=?,steps=?,intensity=?,notes=? WHERE id=? AND user_id=?').run(type,b.date,duration.value,duration.unit,distance.value,distance.unit,steps,intensity,notes,id,user.id);
         }else if(kind==='food'){
-          const foodId=number(b.food_id,1,1000000,'Food'),servings=number(b.servings,0.05,50,'Servings'),meal=['Breakfast','Lunch','Dinner','Snack'].includes(b.meal)?b.meal:'Snack',date=validDate(b.date)?b.date:today();if(!db.prepare('SELECT id FROM foods WHERE id=?').get(foodId))throw new ValidationError('Choose a food from the list.');
+          const foodId=number(b.food_id,1,1000000,'Food'),servings=number(b.servings,0.5,5,'Servings'),meal=['Breakfast','Lunch','Dinner','Snack'].includes(b.meal)?b.meal:'Snack',date=validDate(b.date)?b.date:today();if(!db.prepare('SELECT id FROM foods WHERE id=?').get(foodId))throw new ValidationError('Choose a food from the list.');
           db.prepare('UPDATE food_logs SET food_id=?,meal=?,servings=?,logged_at=? WHERE id=? AND user_id=?').run(foodId,meal,servings,localTimestamp(date),id,user.id);
         }else if(kind==='body'){
           const weight=number(b.weight_kg,20,500,'Weight'),waist=number(b.waist_cm,20,300,'Waist',true),hip=number(b.hip_cm,20,300,'Hip',true),date=validDate(b.date)?b.date:today();db.prepare('UPDATE body_metrics SET weight_kg=?,waist_cm=?,hip_cm=?,logged_at=? WHERE id=? AND user_id=?').run(weight,waist,hip,localTimestamp(date),id,user.id);
