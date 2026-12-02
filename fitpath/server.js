@@ -333,6 +333,8 @@ function activityDistance(value, unit) {
   const km=raw===null?null:distanceUnit==='m'?raw/1000:distanceUnit==='mi'?raw*1.609344:raw;
   return {value:km===null?null:Number(km.toFixed(6)),unit:distanceUnit};
 }
+function goalUnit(metric) { return metric==='weight_kg'?'kg':metric==='workout_sessions'?'sessions per week':'minutes per week'; }
+function goalTarget(value,metric) { return number(value,1,metric==='weight_kg'?500:100000,'Target'); }
 function string(value, max, label, optional = false) { const s = String(value ?? '').trim(); if (!s && optional) return ''; if (!s || s.length > max) throw new ValidationError(`${label} is required and must be under ${max} characters.`); return s; }
 const today = () => new Date().toISOString().slice(0,10);
 function localTimestamp(date = today()) { return `${date}T${new Date().toISOString().slice(11,19)}Z`; }
@@ -452,7 +454,7 @@ async function handle(req,res) {
         db.prepare('INSERT INTO sleep_logs(user_id,sleep_date,bedtime,waketime,quality,energy,notes) VALUES(?,?,?,?,?,?,?)').run(user.id,b.date,bedtime,waketime,quality,energy,notes); return json(res,201,{ok:true});
       }
       if (route === '/api/goals' && req.method === 'POST') {
-        const b=await readBody(req); const title=string(b.title,100,'Goal'); const metric=['activity_minutes','weight_kg','workout_sessions'].includes(b.metric)?b.metric:'activity_minutes'; const target=number(b.target,1,100000,'Target'); const unit=string(b.unit||'min',20,'Unit'); const deadline=b.deadline&&validDate(b.deadline)?b.deadline:null;
+        const b=await readBody(req); const title=string(b.title,100,'Goal'); const metric=['activity_minutes','weight_kg','workout_sessions'].includes(b.metric)?b.metric:'activity_minutes'; const target=goalTarget(b.target,metric); const unit=goalUnit(metric); const deadline=b.deadline&&validDate(b.deadline)?b.deadline:null;
         db.prepare('INSERT INTO goals(user_id,title,metric,target,unit,deadline) VALUES(?,?,?,?,?,?)').run(user.id,title,metric,target,unit,deadline); return json(res,201,{ok:true});
       }
       if (route === '/api/workouts' && req.method === 'POST') {
@@ -478,7 +480,7 @@ async function handle(req,res) {
         }else if(kind==='sleep'){
           if(!validDate(b.date))throw new ValidationError('Choose a valid sleep date.');const bedtime=string(b.bedtime,5,'Bedtime'),waketime=string(b.waketime,5,'Wake time');if(!/^\d{2}:\d{2}$/.test(bedtime)||!/^[0-2]\d:[0-5]\d$/.test(waketime)||!/^[0-2]\d:[0-5]\d$/.test(bedtime))throw new ValidationError('Enter valid bed and wake times.');const quality=number(b.quality,1,5,'Sleep quality'),energy=number(b.energy,1,5,'Energy'),notes=string(b.notes,500,'Notes',true);db.prepare('UPDATE sleep_logs SET sleep_date=?,bedtime=?,waketime=?,quality=?,energy=?,notes=? WHERE id=? AND user_id=?').run(b.date,bedtime,waketime,quality,energy,notes,id,user.id);
         }else if(kind==='goal'){
-          const title=string(b.title,100,'Goal'),metric=['activity_minutes','weight_kg','workout_sessions'].includes(b.metric)?b.metric:'activity_minutes',target=number(b.target,1,100000,'Target'),unit=string(b.unit||'min',20,'Unit'),deadline=b.deadline&&validDate(b.deadline)?b.deadline:null;db.prepare('UPDATE goals SET title=?,metric=?,target=?,unit=?,deadline=? WHERE id=? AND user_id=?').run(title,metric,target,unit,deadline,id,user.id);
+          const title=string(b.title,100,'Goal'),metric=['activity_minutes','weight_kg','workout_sessions'].includes(b.metric)?b.metric:'activity_minutes',target=goalTarget(b.target,metric),unit=goalUnit(metric),deadline=b.deadline&&validDate(b.deadline)?b.deadline:null;db.prepare('UPDATE goals SET title=?,metric=?,target=?,unit=?,deadline=? WHERE id=? AND user_id=?').run(title,metric,target,unit,deadline,id,user.id);
         }else{
           const title=string(b.title,100,'Workout'),date=validDate(b.date)?b.date:today(),notes=string(b.notes,500,'Notes',true),sets=Array.isArray(b.sets)?b.sets.slice(0,100):[];
           if(!sets.length)throw new ValidationError('Add at least one exercise set.');
