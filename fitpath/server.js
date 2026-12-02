@@ -18,7 +18,7 @@ db.exec(`
     id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
     salt TEXT NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user',
     steps_goal INTEGER NOT NULL DEFAULT 8000,
-    calories_goal INTEGER NOT NULL DEFAULT 2000, gender TEXT, height_cm REAL, weight_kg REAL, bmi REAL, birth_date TEXT,
+    calories_goal INTEGER NOT NULL DEFAULT 2000, weekly_workout_goal INTEGER NOT NULL DEFAULT 3, weekly_active_minutes_goal INTEGER NOT NULL DEFAULT 150, gender TEXT, height_cm REAL, weight_kg REAL, bmi REAL, birth_date TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
   CREATE TABLE IF NOT EXISTS admin_actions (
@@ -84,6 +84,7 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_sleep_user_date ON sleep_logs(user_id, sleep_date);
   CREATE INDEX IF NOT EXISTS idx_workouts_user_date ON workout_sessions(user_id, workout_date);
 `);
+db.exec('CREATE TABLE IF NOT EXISTS profile_avatars (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, image_data BLOB NOT NULL, updated_at TEXT NOT NULL)');
 const activityColumns = new Set(db.prepare('PRAGMA table_info(activities)').all().map(column => column.name));
 for (const [name,declaration] of [['duration_unit',"TEXT NOT NULL DEFAULT 'minutes'"],['distance_unit',"TEXT NOT NULL DEFAULT 'km'"]]) { if (!activityColumns.has(name)) db.exec(`ALTER TABLE activities ADD COLUMN ${name} ${declaration}`); }
 const priorWaterTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='water_logs'").get();
@@ -95,7 +96,7 @@ if (priorWaterTable || priorWaterGoal || priorWaterGoals) {
   db.exec('VACUUM; PRAGMA wal_checkpoint(TRUNCATE);');
 }
 const userColumns = new Set(db.prepare('PRAGMA table_info(users)').all().map(column => column.name));
-for (const [name, declaration] of [['gender','TEXT'],['height_cm','REAL'],['weight_kg','REAL'],['bmi','REAL'],['birth_date','TEXT'],['last_active_at','TEXT'],['theme',"TEXT NOT NULL DEFAULT 'light'"]]) {
+for (const [name, declaration] of [['weekly_workout_goal','INTEGER NOT NULL DEFAULT 3'],['weekly_active_minutes_goal','INTEGER NOT NULL DEFAULT 150'],['gender','TEXT'],['height_cm','REAL'],['weight_kg','REAL'],['bmi','REAL'],['birth_date','TEXT'],['last_active_at','TEXT'],['theme',"TEXT NOT NULL DEFAULT 'light'"]]) {
   if (!userColumns.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${declaration}`);
 }
 if (!db.prepare('PRAGMA table_info(activities)').all().some(column => column.name === 'steps')) db.exec('ALTER TABLE activities ADD COLUMN steps INTEGER');
@@ -329,7 +330,7 @@ function cookieToken(req) { const match = (req.headers.cookie || '').match(/(?:^
 function currentUser(req) {
   const token = cookieToken(req); if (!token) return null;
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-  const row = db.prepare('SELECT users.id, users.name, users.email, users.role, users.steps_goal, users.calories_goal, users.gender, users.height_cm, users.weight_kg, users.bmi, users.birth_date, users.created_at, users.theme FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?').get(tokenHash, Date.now());
+  const row = db.prepare('SELECT users.id, users.name, users.email, users.role, users.steps_goal, users.calories_goal, users.weekly_workout_goal, users.weekly_active_minutes_goal, users.gender, users.height_cm, users.weight_kg, users.bmi, users.birth_date, users.created_at, users.theme, (SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?').get(tokenHash, Date.now());
   if (row) db.prepare('UPDATE users SET last_active_at=? WHERE id=?').run(new Date().toISOString(), row.id);
   return row || null;
 }
@@ -411,7 +412,7 @@ async function handle(req,res) {
         const heightText=String(body.height_cm??''),weightText=String(body.weight_kg??'');if(!/^\d+(?:\.\d+)?$/.test(heightText)||!/^\d+(?:\.\d+)?$/.test(weightText))return json(res,400,{error:'Enter height and weight using numbers only.'});const height=number(heightText,100,250,'Height'),weight=number(weightText,20,500,'Weight');const bmi=Number((weight/((height/100)**2)).toFixed(1));
         const salt=crypto.randomBytes(16).toString('hex');let userId;
         try{const result=db.prepare('INSERT INTO users(name,email,salt,password_hash,gender,height_cm,weight_kg,bmi,birth_date) VALUES(?,?,?,?,?,?,?,?,?)').run(name,email,salt,hashPassword(body.password,salt),gender,height,weight,bmi,birthDate);userId=Number(result.lastInsertRowid);}catch(error){if(String(error.message).includes('UNIQUE'))return json(res,409,{error:'An account with that email already exists.'});throw error;}
-        const user=db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme FROM users WHERE id=?').get(userId);
+        const user=db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(userId);
         return json(res,201,{user});
       }
       if (route === '/api/login' && req.method === 'POST') {
@@ -420,7 +421,7 @@ async function handle(req,res) {
         const token = crypto.randomBytes(32).toString('base64url'); const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
         db.prepare('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)').run(tokenHash,row.id,Date.now()+30*86400000);
         db.prepare('UPDATE users SET last_active_at=? WHERE id=?').run(new Date().toISOString(),row.id);
-        const user = db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme FROM users WHERE id=?').get(row.id);
+        const user = db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(row.id);
         return json(res,200,{user},{'Set-Cookie':`fitpath_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000${SECURE_COOKIE}`});
       }
       if (route === '/api/logout' && req.method === 'POST') {
@@ -429,24 +430,35 @@ async function handle(req,res) {
       }
       if (route === '/api/me' && req.method === 'GET') return json(res,200,{user:currentUser(req)});
       const user = requireAuth(req,res); if (!user) return;
+      if (route === '/api/profile/avatar' && req.method === 'GET') {
+        const avatar=db.prepare('SELECT image_data FROM profile_avatars WHERE user_id=?').get(user.id);
+        if(!avatar)return json(res,404,{error:'No profile photo has been set.'});
+        const image=Buffer.from(avatar.image_data);res.writeHead(200,{'Content-Type':'image/jpeg','Content-Length':image.length,'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff'});res.end(image);return;
+      }
+      if (route === '/api/profile/avatar' && req.method === 'PUT') {
+        const b=await readBody(req),data=String(b.avatar_data??'');if(data.length>48000)throw new ValidationError('Profile photo must be under 48 KB after resizing.');const match=data.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/);if(!match)throw new ValidationError('Choose a supported image file.');const image=Buffer.from(match[1],'base64');if(image.length>36000||image.length<4||image[0]!==0xff||image[1]!==0xd8||image[2]!==0xff)throw new ValidationError('The resized profile photo is invalid or too large.');const updatedAt=new Date().toISOString();db.prepare('INSERT INTO profile_avatars(user_id,image_data,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET image_data=excluded.image_data,updated_at=excluded.updated_at').run(user.id,image,updatedAt);return json(res,200,{ok:true,avatar_updated_at:updatedAt});
+      }
+      if (route === '/api/profile/avatar' && req.method === 'DELETE') {
+        db.prepare('DELETE FROM profile_avatars WHERE user_id=?').run(user.id);return json(res,200,{ok:true,avatar_updated_at:null});
+      }
       if (route === '/api/profile/details' && req.method === 'PATCH') {
         const b=await readBody(req);const name=string(b.name,80,'Name');if(!/^[\p{L}]+(?: +[\p{L}]+)*$/u.test(name))throw new ValidationError('Your name can contain letters and spaces only.');
         const gender=string(b.gender,40,'Gender');if(!['Female','Male','Non-binary','Prefer not to say'].includes(gender))throw new ValidationError('Choose a gender option.');
         const birthDate=String(b.birth_date??'');if(!validDate(birthDate))throw new ValidationError('Enter a valid date of birth.');if(!isAtLeast18(birthDate))throw new ValidationError('Your date of birth must show that you are at least 18.');
         const height=number(b.height_cm,100,250,'Height'),weight=number(b.weight_kg,20,500,'Weight'),bmi=Number((weight/((height/100)**2)).toFixed(1));
         db.prepare('UPDATE users SET name=?,gender=?,birth_date=?,height_cm=?,weight_kg=?,bmi=? WHERE id=?').run(name,gender,birthDate,height,weight,bmi,user.id);
-        const updated=db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme FROM users WHERE id=?').get(user.id);
+        const updated=db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(user.id);
         return json(res,200,{user:updated});
       }
       if (route === '/api/settings' && req.method === 'PATCH') {
         const b=await readBody(req);const theme=String(b.theme??'');if(!['light','dark'].includes(theme))throw new ValidationError('Choose light or dark mode.');
         db.prepare('UPDATE users SET theme=? WHERE id=?').run(theme,user.id);
-        return json(res,200,{user:db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme FROM users WHERE id=?').get(user.id)});
+        return json(res,200,{user:db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(user.id)});
       }
       if (route === '/api/profile' && req.method === 'PATCH') {
-        const b=await readBody(req); const steps_goal=number(b.steps_goal,500,100000,'Step goal'); const calories_goal=number(b.calories_goal,500,10000,'Calorie goal');
-        db.prepare('UPDATE users SET steps_goal=?,calories_goal=? WHERE id=?').run(steps_goal,calories_goal,user.id);
-        return json(res,200,{user:db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme FROM users WHERE id=?').get(user.id)});
+        const b=await readBody(req); const steps_goal=number(b.steps_goal,500,100000,'Step goal'); const calories_goal=number(b.calories_goal,500,10000,'Calorie goal');const weekly_workout_goal=number(b.weekly_workout_goal,1,21,'Weekly workout goal');const weekly_active_minutes_goal=number(b.weekly_active_minutes_goal,1,10080,'Weekly active minutes goal');
+        db.prepare('UPDATE users SET steps_goal=?,calories_goal=?,weekly_workout_goal=?,weekly_active_minutes_goal=? WHERE id=?').run(steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,user.id);
+        return json(res,200,{user:db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(user.id)});
       }
       if (route === '/api/account' && req.method === 'DELETE') {
         const b=await readBody(req); const row=db.prepare('SELECT salt,password_hash FROM users WHERE id=?').get(user.id);
