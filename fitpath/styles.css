@@ -45,3 +45,4 @@
 .profile-targets-card{grid-column:1/-1}
 
 .sleep-rating{display:inline-block;margin-left:7px;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;vertical-align:middle}.sleep-rating.below-target{background:#fae9e4;color:#9d5146}.sleep-rating.in-range{background:#edf4ee;color:#35634f}.sleep-rating.above-target{background:#f0edf8;color:#625489}:root[data-theme='dark'] .sleep-rating.below-target{background:#482e2a;color:#f0b0a5}:root[data-theme='dark'] .sleep-rating.in-range{background:#263b31;color:#a9d4b4}:root[data-theme='dark'] .sleep-rating.above-target{background:#342e47;color:#c8b8ef}
+@media (min-width: 761px){html{zoom:1.18}}
