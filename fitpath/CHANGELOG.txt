@@ -258,3 +258,7 @@ Modified
 2026-12-02
 Modified
 (*) Expanded profile photo resize/compression fallbacks for PNG and other image uploads.
+
+2026-12-02
+Modified
+(*) Added a second browser image decoder and delayed file reset to fix PNG upload failures.
