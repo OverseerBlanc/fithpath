@@ -138,6 +138,8 @@ const today = nowLocal();
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (value, digits = 0) => new Intl.NumberFormat(undefined,{maximumFractionDigits:digits}).format(Number(value)||0);
 const dateLabel = (value) => { if (!value) return ''; const date = new Date(`${value.slice(0,10)}T12:00:00`); return new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'}).format(date); };
+function ageFromBirthDate(value){if(!value)return null;const match=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));if(!match)return null;const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]),birth=new Date(year,month-1,day);if(birth.getFullYear()!==year||birth.getMonth()!==month-1||birth.getDate()!==day)return null;const now=new Date();let age=now.getFullYear()-year;if(now.getMonth()+1<month||(now.getMonth()+1===month&&now.getDate()<day))age--;return age>=0?age:null;}
+function profileDate(value){if(!value)return 'Not set';const match=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));if(!match)return 'Not set';const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]),date=new Date(year,month-1,day);if(date.getFullYear()!==year||date.getMonth()!==month-1||date.getDate()!==day)return 'Not set';return new Intl.DateTimeFormat(undefined,{month:'long',day:'numeric',year:'numeric'}).format(date);}
 const timeLabel = (value) => value ? new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(new Date(value)) : '';
 let toastTimer;
 function toast(message) { const node=$('#toast'); node.textContent=message;node.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove('visible'),3200); }

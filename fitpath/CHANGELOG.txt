@@ -250,3 +250,7 @@ Modified
 2026-12-02
 Modified
 (*) Removed the leftover Profile button handler that crashed startup after its button was removed.
+
+2026-12-02
+Modified
+(*) Added profile age/date formatting so saved account details render; renamed Profile weight to Weight.
