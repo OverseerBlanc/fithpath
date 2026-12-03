@@ -457,8 +457,8 @@ async function handle(req,res) {
         return json(res,200,{user:db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,sleep_goal_hours,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(user.id)});
       }
       if (route === '/api/profile' && req.method === 'PATCH') {
-        const b=await readBody(req); const steps_goal=number(b.steps_goal,500,100000,'Step goal'); const calories_goal=number(b.calories_goal,500,10000,'Calorie goal');const weekly_workout_goal=number(b.weekly_workout_goal,1,21,'Weekly workout goal');const weekly_active_minutes_goal=number(b.weekly_active_minutes_goal,1,10080,'Weekly active minutes goal');const sleep_goal_hours=number(b.sleep_goal_hours,1,16,'Sleep target');if(!Number.isInteger(sleep_goal_hours*2))throw new ValidationError('Sleep target must use half-hour increments.');
-        db.prepare('UPDATE users SET steps_goal=?,calories_goal=?,weekly_workout_goal=?,weekly_active_minutes_goal=?,sleep_goal_hours=? WHERE id=?').run(steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,sleep_goal_hours,user.id);
+        const b=await readBody(req); const calories_goal=number(b.calories_goal,500,10000,'Calorie goal');const weekly_workout_goal=number(b.weekly_workout_goal,1,21,'Weekly workout goal');const weekly_active_minutes_goal=number(b.weekly_active_minutes_goal,1,10080,'Weekly active minutes goal');const sleep_goal_hours=number(b.sleep_goal_hours,1,16,'Sleep target');if(!Number.isInteger(sleep_goal_hours*2))throw new ValidationError('Sleep target must use half-hour increments.');
+        db.prepare('UPDATE users SET calories_goal=?,weekly_workout_goal=?,weekly_active_minutes_goal=?,sleep_goal_hours=? WHERE id=?').run(calories_goal,weekly_workout_goal,weekly_active_minutes_goal,sleep_goal_hours,user.id);
         return json(res,200,{user:db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,sleep_goal_hours,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(user.id)});
       }
       if (route === '/api/account' && req.method === 'DELETE') {
@@ -547,7 +547,7 @@ async function handle(req,res) {
       if (route === '/api/admin/users' && req.method==='GET') {
         if (user.role!=='admin') return json(res,403,{error:'Administrator access required.'});
         const users = db.prepare(
-          'SELECT u.id,u.name,u.email,u.role,u.created_at,u.last_active_at,u.gender,u.height_cm,u.weight_kg,u.bmi,u.steps_goal,u.calories_goal,' +
+          'SELECT u.id,u.name,u.email,u.role,u.created_at,u.last_active_at,u.gender,u.height_cm,u.weight_kg,u.bmi,u.calories_goal,' +
           '(SELECT count(*) FROM activities a WHERE a.user_id=u.id) AS activity_count,' +
           '(SELECT count(*) FROM workout_sessions w WHERE w.user_id=u.id) AS workout_count ' +
           'FROM users u ORDER BY u.id DESC'
