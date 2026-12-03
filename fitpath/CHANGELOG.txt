@@ -278,3 +278,7 @@ Modified
 2026-12-03
 Added
 (+) Added Pending activities with a Done button and confirmation; completed items move into Activity history.
+
+2026-12-03
+Modified
+(*) Changed sleep rating labels to Bad, Average, and Good with red, yellow, and green colors.

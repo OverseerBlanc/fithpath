@@ -44,7 +44,7 @@
 :root[data-theme="dark"] .settings-link.active{background:#263c30;color:#b3d9bc}
 .profile-targets-card{grid-column:1/-1}
 
-.sleep-rating{display:inline-block;margin-left:7px;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;vertical-align:middle}.sleep-rating.below-target{background:#fae9e4;color:#9d5146}.sleep-rating.in-range{background:#edf4ee;color:#35634f}.sleep-rating.above-target{background:#f0edf8;color:#625489}:root[data-theme='dark'] .sleep-rating.below-target{background:#482e2a;color:#f0b0a5}:root[data-theme='dark'] .sleep-rating.in-range{background:#263b31;color:#a9d4b4}:root[data-theme='dark'] .sleep-rating.above-target{background:#342e47;color:#c8b8ef}
+.sleep-rating{display:inline-block;margin-left:7px;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;vertical-align:middle}.sleep-rating.bad{background:#fae9e4;color:#9d5146}.sleep-rating.average{background:#fff3c4;color:#806100}.sleep-rating.good{background:#e5f2e9;color:#35634f}:root[data-theme='dark'] .sleep-rating.bad{background:#482e2a;color:#f0b0a5}:root[data-theme='dark'] .sleep-rating.average{background:#42391f;color:#f2d77b}:root[data-theme='dark'] .sleep-rating.good{background:#263b31;color:#a9d4b4}
 @media (min-width: 761px){html{zoom:1.18}}
 
 .goal-unit-display{display:flex;align-items:center;width:100%;min-height:38px;padding:8px 10px;border:1px solid #e3e9e2;border-radius:6px;background:#f3f6f2;color:#53665a;font-size:11px;cursor:default;user-select:none}:root[data-theme='dark'] .goal-unit-display{background:#202c26;color:#b5c3b8}
