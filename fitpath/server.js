@@ -39,7 +39,7 @@ db.exec(`
     activity_type TEXT NOT NULL, activity_date TEXT NOT NULL, duration_min REAL NOT NULL,
     duration_unit TEXT NOT NULL DEFAULT 'minutes', distance_km REAL, distance_unit TEXT NOT NULL DEFAULT 'km',
     steps INTEGER, intensity TEXT NOT NULL DEFAULT 'Moderate', notes TEXT NOT NULL DEFAULT '',
-    calories INTEGER, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    calories INTEGER, status TEXT NOT NULL DEFAULT 'completed', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
   CREATE TABLE IF NOT EXISTS foods (
     id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, category TEXT NOT NULL,
@@ -100,6 +100,7 @@ for (const [name, declaration] of [['weekly_workout_goal','INTEGER NOT NULL DEFA
   if (!userColumns.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${declaration}`);
 }
 if (!db.prepare('PRAGMA table_info(activities)').all().some(column => column.name === 'steps')) db.exec('ALTER TABLE activities ADD COLUMN steps INTEGER');
+if (!db.prepare('PRAGMA table_info(activities)').all().some(column => column.name === 'status')) db.exec("ALTER TABLE activities ADD COLUMN status TEXT NOT NULL DEFAULT 'completed'");
 const configuredAdminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const configuredAdminPassword = process.env.ADMIN_PASSWORD || '';
 if (configuredAdminEmail) {
@@ -386,7 +387,8 @@ function safeRecordDelete(table, userId, id) {
 }
 function listLogs(userId, fromDate, toDate) {
   const from = `${fromDate}T00:00:00.000Z`, to = `${toDate}T23:59:59.999Z`;
-  const activities = db.prepare(`SELECT *,CASE duration_unit WHEN 'hours' THEN duration_min/60.0 ELSE duration_min END AS duration_value,CASE distance_unit WHEN 'm' THEN distance_km*1000.0 WHEN 'mi' THEN distance_km/1.609344 ELSE distance_km END AS distance_value FROM activities WHERE user_id=? AND activity_date BETWEEN ? AND ? ORDER BY activity_date DESC,id DESC`).all(userId, fromDate, toDate);
+  const activities = db.prepare(`SELECT *,CASE duration_unit WHEN 'hours' THEN duration_min/60.0 ELSE duration_min END AS duration_value,CASE distance_unit WHEN 'm' THEN distance_km*1000.0 WHEN 'mi' THEN distance_km/1.609344 ELSE distance_km END AS distance_value FROM activities WHERE user_id=? AND status='completed' AND activity_date BETWEEN ? AND ? ORDER BY activity_date DESC,id DESC`).all(userId, fromDate, toDate);
+  const pendingActivities = db.prepare(`SELECT *,CASE duration_unit WHEN 'hours' THEN duration_min/60.0 ELSE duration_min END AS duration_value,CASE distance_unit WHEN 'm' THEN distance_km*1000.0 WHEN 'mi' THEN distance_km/1.609344 ELSE distance_km END AS distance_value FROM activities WHERE user_id=? AND status='pending' ORDER BY activity_date DESC,id DESC`).all(userId);
   const meals = db.prepare(`SELECT fl.id,fl.food_id,fl.meal,fl.servings,fl.logged_at,f.name,f.serving,f.calories,f.protein,f.carbs,f.fat FROM food_logs fl JOIN foods f ON f.id=fl.food_id WHERE fl.user_id=? AND fl.logged_at BETWEEN ? AND ? ORDER BY fl.logged_at DESC`).all(userId,from,to);
   const body = db.prepare('SELECT * FROM body_metrics WHERE user_id=? AND logged_at BETWEEN ? AND ? ORDER BY logged_at DESC').all(userId,from,to);
   const sleep = db.prepare('SELECT * FROM sleep_logs WHERE user_id=? AND sleep_date BETWEEN ? AND ? ORDER BY sleep_date DESC').all(userId,fromDate,toDate);
@@ -395,7 +397,7 @@ function listLogs(userId, fromDate, toDate) {
   const setsByWorkout=new Map();for(const set of workoutSets){if(!setsByWorkout.has(set.session_id))setsByWorkout.set(set.session_id,[]);setsByWorkout.get(set.session_id).push(set);}
   const workoutsWithSets=workouts.map(workout=>({...workout,sets:setsByWorkout.get(workout.id)||[]}));
   const goals = db.prepare('SELECT * FROM goals WHERE user_id=? ORDER BY id DESC').all(userId);
-  return { activities, meals, body, sleep, workouts:workoutsWithSets, goals };
+  return { activities, pending_activities:pendingActivities, meals, body, sleep, workouts:workoutsWithSets, goals };
 }
 async function handle(req,res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -470,11 +472,11 @@ async function handle(req,res) {
       if (route === '/api/summary' && req.method === 'GET') {
         const date=validDate(url.searchParams.get('date'))?url.searchParams.get('date'):today();
         const from = new Date(`${date}T00:00:00Z`); from.setUTCDate(from.getUTCDate()-6); const start=from.toISOString().slice(0,10);
-        const act=db.prepare('SELECT count(*) count,coalesce(sum(duration_min),0) minutes,coalesce(sum(distance_km),0) distance,coalesce(sum(steps),0) steps FROM activities WHERE user_id=? AND activity_date=?').get(user.id,date);
+        const act=db.prepare("SELECT count(*) count,coalesce(sum(duration_min),0) minutes,coalesce(sum(distance_km),0) distance,coalesce(sum(steps),0) steps FROM activities WHERE user_id=? AND status='completed' AND activity_date=?").get(user.id,date);
         const nutrition=db.prepare(`SELECT coalesce(sum(fl.servings*f.calories),0) calories,coalesce(sum(fl.servings*f.protein),0) protein,coalesce(sum(fl.servings*f.carbs),0) carbs,coalesce(sum(fl.servings*f.fat),0) fat FROM food_logs fl JOIN foods f ON f.id=fl.food_id WHERE fl.user_id=? AND fl.logged_at BETWEEN ? AND ?`).get(user.id,`${date}T00:00:00.000Z`,`${date}T23:59:59.999Z`);
         const weight=db.prepare('SELECT weight_kg,logged_at FROM body_metrics WHERE user_id=? ORDER BY logged_at DESC LIMIT 1').get(user.id) || null;
-        const week=db.prepare(`SELECT activity_date date,coalesce(sum(duration_min),0) minutes,coalesce(sum(steps),0) steps FROM activities WHERE user_id=? AND activity_date BETWEEN ? AND ? GROUP BY activity_date ORDER BY activity_date`).all(user.id,start,date);
-        const recent=db.prepare(`SELECT id,activity_type,activity_date,duration_min,duration_unit,CASE duration_unit WHEN 'hours' THEN duration_min/60.0 ELSE duration_min END AS duration_value,distance_km,distance_unit,CASE distance_unit WHEN 'm' THEN distance_km*1000.0 WHEN 'mi' THEN distance_km/1.609344 ELSE distance_km END AS distance_value,intensity FROM activities WHERE user_id=? ORDER BY activity_date DESC,id DESC LIMIT 5`).all(user.id);
+        const week=db.prepare(`SELECT activity_date date,coalesce(sum(duration_min),0) minutes,coalesce(sum(steps),0) steps FROM activities WHERE user_id=? AND status='completed' AND activity_date BETWEEN ? AND ? GROUP BY activity_date ORDER BY activity_date`).all(user.id,start,date);
+        const recent=db.prepare(`SELECT id,activity_type,activity_date,duration_min,duration_unit,CASE duration_unit WHEN 'hours' THEN duration_min/60.0 ELSE duration_min END AS duration_value,distance_km,distance_unit,CASE distance_unit WHEN 'm' THEN distance_km*1000.0 WHEN 'mi' THEN distance_km/1.609344 ELSE distance_km END AS distance_value,intensity FROM activities WHERE user_id=? AND status='completed' ORDER BY activity_date DESC,id DESC LIMIT 5`).all(user.id);
         const sessions=db.prepare('SELECT count(*) count FROM workout_sessions WHERE user_id=? AND workout_date BETWEEN ? AND ?').get(user.id,start,date).count;
         return json(res,200,{date,user,activity:act,nutrition,weight,week,recent,workout_sessions:sessions});
       }
@@ -482,11 +484,13 @@ async function handle(req,res) {
         const date=validDate(url.searchParams.get('date'))?url.searchParams.get('date'):today(); const d=new Date(`${date}T00:00:00Z`); d.setUTCDate(d.getUTCDate()-30);
         return json(res,200,listLogs(user.id,d.toISOString().slice(0,10),date));
       }
-      if (route === '/api/activities' && req.method === 'POST') {
+      const completeActivity=route.match(/^\/api\/activities\/(\d+)\/complete$/);
+      if(completeActivity&&req.method==='POST'){const result=db.prepare("UPDATE activities SET status='completed' WHERE id=? AND user_id=? AND status='pending'").run(Number(completeActivity[1]),user.id);return result.changes?json(res,200,{ok:true}):json(res,404,{error:'Pending activity not found.'});}
+if (route === '/api/activities' && req.method === 'POST') {
         const b=await readBody(req); if (!validDate(b.date)) throw new ValidationError('Choose a valid activity date.');
         const type=b.type==='Other'?`Other: ${string(b.other_activity,33,'Activity description')}`:string(b.type,40,'Activity'); const duration=activityDuration(b.duration,b.duration_unit); const distance=activityDistance(b.distance,b.distance_unit); const steps=number(b.steps,0,200000,'Steps',true);
         const intensity=['Easy','Moderate','Hard'].includes(b.intensity)?b.intensity:'Moderate'; const notes=string(b.notes,500,'Notes',true);
-        db.prepare('INSERT INTO activities(user_id,activity_type,activity_date,duration_min,duration_unit,distance_km,distance_unit,steps,intensity,notes) VALUES(?,?,?,?,?,?,?,?,?,?)').run(user.id,type,b.date,duration.value,duration.unit,distance.value,distance.unit,steps,intensity,notes);
+        db.prepare('INSERT INTO activities(user_id,activity_type,activity_date,duration_min,duration_unit,distance_km,distance_unit,steps,intensity,notes,status) VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(user.id,type,b.date,duration.value,duration.unit,distance.value,distance.unit,steps,intensity,notes,'pending');
         return json(res,201,{ok:true});
       }
       if (route === '/api/food-logs' && req.method === 'POST') {

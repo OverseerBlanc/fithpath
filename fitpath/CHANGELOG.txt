@@ -274,3 +274,7 @@ Modified
 2026-12-03
 Modified
 (*) Set the three remaining overview and activity cards to fill one desktop row; keep two columns on smaller screens.
+
+2026-12-03
+Added
+(+) Added Pending activities with a Done button and confirmation; completed items move into Activity history.
