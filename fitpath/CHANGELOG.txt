@@ -347,3 +347,7 @@ Modified
 2026-12-10
 Modified
 (*) Let exercise library rows grow with wrapped descriptions so tutorial buttons stay aligned on smaller screens.
+
+2026-12-10
+Modified
+(*) Moved exercise difficulty badges above the tutorial button on each library card.

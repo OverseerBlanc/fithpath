@@ -76,3 +76,6 @@ body{background:var(--bg);color:var(--ink)}
 .set-row{grid-template-columns:minmax(120px,1.45fr) minmax(54px,.48fr) minmax(58px,.55fr) minmax(54px,.48fr)}
 .set-row.no-external-load{grid-template-columns:minmax(120px,1.45fr) minmax(54px,.48fr) minmax(58px,.55fr)}
 @media(max-width:520px){.set-row,.set-row.no-external-load{grid-template-columns:minmax(0,1.35fr) minmax(58px,.65fr)}}
+
+.exercise-card-footer{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:auto}
+.exercise-card .exercise-card-footer .exercise-tutorial{margin-top:0}
