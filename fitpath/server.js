@@ -38,7 +38,7 @@ db.exec(`
     id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     activity_type TEXT NOT NULL, activity_date TEXT NOT NULL, duration_min REAL NOT NULL,
     duration_unit TEXT NOT NULL DEFAULT 'minutes', distance_km REAL, distance_unit TEXT NOT NULL DEFAULT 'km',
-    steps INTEGER, intensity TEXT NOT NULL DEFAULT 'Moderate', notes TEXT NOT NULL DEFAULT '',
+    steps INTEGER, intensity TEXT NOT NULL DEFAULT 'Moderate', notes TEXT NOT NULL DEFAULT '', activity_detail TEXT,
     calories INTEGER, status TEXT NOT NULL DEFAULT 'completed', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
   CREATE TABLE IF NOT EXISTS foods (
@@ -86,7 +86,7 @@ db.exec(`
 `);
 db.exec('CREATE TABLE IF NOT EXISTS profile_avatars (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, image_data BLOB NOT NULL, updated_at TEXT NOT NULL)');
 const activityColumns = new Set(db.prepare('PRAGMA table_info(activities)').all().map(column => column.name));
-for (const [name,declaration] of [['duration_unit',"TEXT NOT NULL DEFAULT 'minutes'"],['distance_unit',"TEXT NOT NULL DEFAULT 'km'"]]) { if (!activityColumns.has(name)) db.exec(`ALTER TABLE activities ADD COLUMN ${name} ${declaration}`); }
+for (const [name,declaration] of [['duration_unit',"TEXT NOT NULL DEFAULT 'minutes'"],['distance_unit',"TEXT NOT NULL DEFAULT 'km'"],['activity_detail','TEXT']]) { if (!activityColumns.has(name)) db.exec(`ALTER TABLE activities ADD COLUMN ${name} ${declaration}`); }
 const priorWaterTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='water_logs'").get();
 const priorWaterGoal = db.prepare('PRAGMA table_info(users)').all().some(column => column.name === 'water_goal_ml');
 const priorWaterGoals = db.prepare("SELECT 1 FROM goals WHERE metric='water_ml' LIMIT 1").get();
@@ -373,7 +373,7 @@ function activityDistance(value, unit) {
   const km=raw===null?null:distanceUnit==='m'?raw/1000:distanceUnit==='mi'?raw*1.609344:raw;
   return {value:km===null?null:Number(km.toFixed(6)),unit:distanceUnit};
 }
-function goalUnit(metric) { return metric==='weight_kg'?'kg':metric==='workout_sessions'?'sessions per week':'minutes per week'; }
+function activityDetail(type,value){if(type==='Gym'||type==='HIIT'){const label=type==='Gym'?'Sets completed':'Rounds completed',count=number(value,1,100,label,true);if(count===null)return '';if(!Number.isInteger(count))throw new ValidationError(`${label} must be a whole number.`);return String(count);}if(type==='Yoga'){const style=string(value,40,'Yoga style',true);if(style&&!/^[\p{L}]+(?:[ -][\p{L}]+)*$/u.test(style))throw new ValidationError('Yoga style can use letters, spaces, and hyphens only.');return style;}return '';}function goalUnit(metric) { return metric==='weight_kg'?'kg':metric==='workout_sessions'?'sessions per week':'minutes per week'; }
 function goalTarget(value,metric) { return number(value,1,metric==='weight_kg'?500:100000,'Target'); }
 function sleepQualityFromTimes(bedtime,waketime,targetHours=8){const [bedHour,bedMinute]=bedtime.split(':').map(Number),[wakeHour,wakeMinute]=waketime.split(':').map(Number);let minutes=wakeHour*60+wakeMinute-(bedHour*60+bedMinute);if(minutes<=0)minutes+=1440;const hours=minutes/60,deviation=Math.abs(hours-targetHours);return deviation<=1?5:deviation<=2?4:deviation<=3?3:deviation<=4?2:1;}
 function string(value, max, label, optional = false) { const s = String(value ?? '').trim(); if (!s && optional) return ''; if (!s || s.length > max) throw new ValidationError(`${label} is required and must be under ${max} characters.`); return s; }
@@ -490,7 +490,7 @@ if (route === '/api/activities' && req.method === 'POST') {
         const b=await readBody(req); if (!validDate(b.date)) throw new ValidationError('Choose a valid activity date.');
         const type=b.type==='Other'?`Other: ${string(b.other_activity,33,'Activity description')}`:string(b.type,40,'Activity'); const duration=activityDuration(b.duration,b.duration_unit); const distance=activityDistance(b.distance,b.distance_unit); const steps=number(b.steps,0,200000,'Steps',true);
         const intensity=['Easy','Moderate','Hard'].includes(b.intensity)?b.intensity:'Moderate'; const notes=string(b.notes,500,'Notes',true);
-        db.prepare('INSERT INTO activities(user_id,activity_type,activity_date,duration_min,duration_unit,distance_km,distance_unit,steps,intensity,notes,status) VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(user.id,type,b.date,duration.value,duration.unit,distance.value,distance.unit,steps,intensity,notes,'pending');
+        db.prepare('INSERT INTO activities(user_id,activity_type,activity_date,duration_min,duration_unit,distance_km,distance_unit,steps,intensity,notes,status,activity_detail) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run(user.id,type,b.date,duration.value,duration.unit,distance.value,distance.unit,steps,intensity,notes,'pending',activityDetail(b.type,b.activity_detail));
         return json(res,201,{ok:true});
       }
       if (route === '/api/food-logs' && req.method === 'POST') {
@@ -526,7 +526,7 @@ if (route === '/api/activities' && req.method === 'POST') {
         if(!db.prepare(`SELECT id FROM ${table} WHERE id=? AND user_id=?`).get(id,user.id))return json(res,404,{error:'Record not found.'});
         if(kind==='activity'){
           if(!validDate(b.date))throw new ValidationError('Choose a valid activity date.');const type=b.type==='Other'?`Other: ${string(b.other_activity,33,'Activity description')}`:string(b.type,40,'Activity'),duration=activityDuration(b.duration,b.duration_unit),distance=activityDistance(b.distance,b.distance_unit),steps=number(b.steps,0,200000,'Steps',true),intensity=['Easy','Moderate','Hard'].includes(b.intensity)?b.intensity:'Moderate',notes=string(b.notes,500,'Notes',true);
-          db.prepare('UPDATE activities SET activity_type=?,activity_date=?,duration_min=?,duration_unit=?,distance_km=?,distance_unit=?,steps=?,intensity=?,notes=? WHERE id=? AND user_id=?').run(type,b.date,duration.value,duration.unit,distance.value,distance.unit,steps,intensity,notes,id,user.id);
+          db.prepare('UPDATE activities SET activity_type=?,activity_date=?,duration_min=?,duration_unit=?,distance_km=?,distance_unit=?,steps=?,intensity=?,notes=?,activity_detail=? WHERE id=? AND user_id=?').run(type,b.date,duration.value,duration.unit,distance.value,distance.unit,steps,intensity,notes,activityDetail(b.type,b.activity_detail),id,user.id);
         }else if(kind==='food'){
           const foodId=number(b.food_id,1,1000000,'Food'),servings=number(b.servings,0.5,5,'Servings'),meal=['Breakfast','Lunch','Dinner','Snack'].includes(b.meal)?b.meal:'Snack',date=validDate(b.date)?b.date:today();if(!db.prepare('SELECT id FROM foods WHERE id=?').get(foodId))throw new ValidationError('Choose a food from the list.');
           db.prepare('UPDATE food_logs SET food_id=?,meal=?,servings=?,logged_at=? WHERE id=? AND user_id=?').run(foodId,meal,servings,localTimestamp(date),id,user.id);

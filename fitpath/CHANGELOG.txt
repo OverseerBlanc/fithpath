@@ -307,3 +307,8 @@ Modified
 2026-12-10
 Modified
 (*) Fixed activity deletion by mapping the singular route to the activities table.
+
+
+2026-12-10
+Modified
+(*) Hid distance for Gym, Yoga, and HIIT; added Gym set counts, Yoga style, and HIIT round details to activity logs.
