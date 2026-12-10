@@ -1,4 +1,8 @@
 const $=selector=>document.querySelector(selector);
+const adminThemeToggle=document.querySelector('#admin-theme-toggle');
+function setAdminTheme(theme){const dark=theme==='dark';document.documentElement.dataset.theme=dark?'dark':'light';if(adminThemeToggle){adminThemeToggle.setAttribute('aria-pressed',String(dark));adminThemeToggle.textContent=dark?'Light mode':'Dark mode';}}
+setAdminTheme(localStorage.getItem('fitpath-admin-theme')||'light');
+adminThemeToggle?.addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';localStorage.setItem('fitpath-admin-theme',theme);setAdminTheme(theme);});
 function installInputRules() {
   const ignoredForms = '#auth-form, #login-form, #confirm-form';
   const textSelector = 'input:not([type]), input[type="text"], input[type="search"], textarea';

@@ -119,3 +119,6 @@ body{background:var(--bg);color:var(--ink)}
 /* Let the weight plot use its full panel and center its empty state. */
 .weight-panel{display:flex;flex-direction:column}.weight-history{height:auto;min-height:190px;flex:1;align-items:stretch;gap:12px;padding:12px 0 8px;border-bottom:0}.weight-history:has(.weight-point){border-bottom:1px solid #edf0ea}.weight-history:has(.empty-state){align-items:center;justify-content:center}.weight-history>.empty-state{width:100%;margin:auto;padding:20px 12px}.weight-point{min-width:0}.weight-point i{width:18px;max-width:58%;min-height:8px}.weight-point span{white-space:nowrap}
 :root[data-theme="dark"] .weight-history:has(.weight-point){border-color:#2b3931}
+ .weight-history{justify-content:center;gap:clamp(12px,2vw,24px)}.weight-point{flex:0 1 72px;max-width:72px}
+
+.food-card strong{font-size:13px}.food-card span{font-size:11px;line-height:1.5}

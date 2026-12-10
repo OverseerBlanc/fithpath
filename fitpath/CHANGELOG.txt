@@ -395,3 +395,11 @@ Modified
 2026-12-10
 Modified
 (*) Expanded Weight History to fill its card, centered the empty state, and scaled bars proportionally to logged weights.
+
+2026-12-11
+Modified
+(*) Grouped Weight History bars at a consistent width instead of spreading them across the entire chart.
+
+2026-12-11
+Modified
+(*) Increased Food Library card text and added a saved dark mode toggle with matching dark styles to the admin dashboard.
