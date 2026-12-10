@@ -407,3 +407,19 @@ Modified
 2026-12-11
 Modified
 (*) Styled the mobile hamburger button and navigation backdrop for dark mode.
+
+2026-12-11
+Modified
+(*) Prevented numeric warning messages from stretching activity duration and distance unit selectors.
+
+2026-12-11
+Modified
+(*) Improved dark-mode contrast for secondary text, form labels, chart labels, and admin captions.
+
+2026-12-11
+Modified
+(*) Removed the unintended dark fill behind Overview goal rows and corrected goal progress track colors.
+
+2026-12-11
+Modified
+(*) Compacted sidebar spacing on short viewports so navigation and Sign out are easier to reach across screen sizes.
