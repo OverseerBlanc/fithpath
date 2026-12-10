@@ -331,3 +331,7 @@ Modified
 2026-12-10
 Modified
 (*) Applied the Forest Marble palette to page backgrounds, cards, navigation, forms, and admin surfaces.
+
+2026-12-10
+Modified
+(*) Renamed the workout form section from Exercise sets to Exercise List.
