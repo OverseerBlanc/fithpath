@@ -363,3 +363,7 @@ Modified
 2026-12-10
 Modified
 (*) Moved Your Activity Rhythm from Profile to Progress; weekly values remain tied to saved activity and workout data.
+
+2026-12-10
+Modified
+(*) Showed saved Personal Targets as named, live goal progress in Progress and Overview using existing logs.
