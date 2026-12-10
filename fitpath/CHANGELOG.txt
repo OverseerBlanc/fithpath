@@ -339,3 +339,11 @@ Modified
 2026-12-10
 Modified
 (*) Aligned exercise tutorial buttons and added per-exercise set counts beside reps and optional weight.
+
+2026-12-10
+Modified
+(*) Changed the Sets field to use a faint example placeholder instead of a prefilled value.
+
+2026-12-10
+Modified
+(*) Let exercise library rows grow with wrapped descriptions so tutorial buttons stay aligned on smaller screens.

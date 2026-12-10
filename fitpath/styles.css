@@ -69,6 +69,7 @@ body{background:var(--bg);color:var(--ink)}
 
 /* Keep tutorial actions aligned regardless of exercise description length. */
 .exercise-card{display:flex;flex-direction:column;height:100%;min-width:0}
+.exercise-grid{grid-auto-rows:minmax(160px,auto)}
 .exercise-card>p{flex:1 0 auto}
 .exercise-card .exercise-tutorial{align-self:flex-start;margin-top:auto}
 /* Each workout row is one exercise with its own sets, reps, and optional load. */
