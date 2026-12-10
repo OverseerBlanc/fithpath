@@ -441,3 +441,7 @@ Modified
 2026-12-11
 Added
 (+) Added responsive About the Team buttons to the sign-in screen and app footer with a small accessible information dialog.
+
+2026-12-11
+Modified
+(*) Fixed About dialog element-list selectors that blocked app startup.
