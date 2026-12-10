@@ -383,3 +383,15 @@ Modified
 2026-12-10
 Modified
 (*) Fixed dark-mode colors for action buttons, form controls, badges, profile data cards, and dashboard surfaces.
+
+2026-12-10
+Modified
+(*) Centered food names and nutrition details inside each Food Library card.
+
+2026-12-10
+Modified
+(*) Improved dark-mode text contrast for highlighted and hovered buttons across the app.
+
+2026-12-10
+Modified
+(*) Expanded Weight History to fill its card, centered the empty state, and scaled bars proportionally to logged weights.

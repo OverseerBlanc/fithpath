@@ -106,3 +106,16 @@ body{background:var(--bg);color:var(--ink)}
 :root[data-theme="dark"] .button.primary{background:#3f6b4a;color:#f6f5f0}
 :root[data-theme="dark"] .button.primary:hover{background:#4b7b57}
 :root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{color:var(--ink);color-scheme:dark}
+
+.food-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px}.food-card strong,.food-card span{width:100%;overflow-wrap:anywhere}.food-card span{line-height:1.45;margin-top:0}
+
+/* Keep hover and selected button labels readable in dark mode. */
+:root[data-theme="dark"] .nav-link:hover,:root[data-theme="dark"] .settings-link:hover,:root[data-theme="dark"] .nav-link.active,:root[data-theme="dark"] .settings-link.active{background:#263c30;color:#d5e8da}
+:root[data-theme="dark"] button:hover,:root[data-theme="dark"] button:focus-visible{color:#e8eee9}
+:root[data-theme="dark"] .button.primary:hover,:root[data-theme="dark"] .button.primary:focus-visible{background:#4b7b57;color:#fff}
+:root[data-theme="dark"] .button.secondary:hover,:root[data-theme="dark"] .button.secondary:focus-visible,:root[data-theme="dark"] .edit-button:hover,:root[data-theme="dark"] .photo-action:hover,:root[data-theme="dark"] .exercise-tutorial:hover{background:#30483a;color:#e8eee9}
+:root[data-theme="dark"] .delete-button:hover,:root[data-theme="dark"] .photo-remove:hover{background:#593632;color:#ffd1c8}
+:root[data-theme="dark"] .inline-link:hover,:root[data-theme="dark"] .settings-link:hover{color:#e8eee9}
+/* Let the weight plot use its full panel and center its empty state. */
+.weight-panel{display:flex;flex-direction:column}.weight-history{height:auto;min-height:190px;flex:1;align-items:stretch;gap:12px;padding:12px 0 8px;border-bottom:0}.weight-history:has(.weight-point){border-bottom:1px solid #edf0ea}.weight-history:has(.empty-state){align-items:center;justify-content:center}.weight-history>.empty-state{width:100%;margin:auto;padding:20px 12px}.weight-point{min-width:0}.weight-point i{width:18px;max-width:58%;min-height:8px}.weight-point span{white-space:nowrap}
+:root[data-theme="dark"] .weight-history:has(.weight-point){border-color:#2b3931}
