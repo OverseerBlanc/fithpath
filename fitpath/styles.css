@@ -83,3 +83,5 @@ body{background:var(--bg);color:var(--ink)}
 /* Keep the full navigation reachable when the viewport is short. */
 .sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#98B59C transparent}
 .sidebar>.brand,.sidebar-label,.side-nav,.sidebar-bottom{flex-shrink:0}
+
+.profile-rhythm-card{margin-bottom:15px}
