@@ -138,3 +138,5 @@ body{background:var(--bg);color:var(--ink)}
 /* Compact the desktop/drawer sidebar on short viewports so footer actions stay in view. */
 @media(max-height:780px){.sidebar{padding-top:16px;padding-bottom:10px}.sidebar>.brand{margin-bottom:4px}.sidebar-label{margin:22px 10px 8px}.side-nav{gap:1px}.nav-link{height:37px;min-height:37px;flex-basis:37px}.sidebar-bottom{margin-top:auto}.coach-card{margin-bottom:10px;padding:10px 12px}.coach-card p{font-size:15px;margin:5px 0 3px}.settings-link{height:34px;min-height:34px}}
 :root[data-theme="dark"] .sidebar{scrollbar-color:#43594a transparent}
+
+:root[data-theme="dark"] .quote-card p{color:#d5e2d7}:root[data-theme="dark"] .quote-credit{color:#b5c6b8}:root[data-theme="dark"] .quote-decoration{color:#526e58}:root[data-theme="dark"] .quote-card>span:first-child{color:#b5ccad}

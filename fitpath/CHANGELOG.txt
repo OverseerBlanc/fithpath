@@ -423,3 +423,7 @@ Modified
 2026-12-11
 Modified
 (*) Compacted sidebar spacing on short viewports so navigation and Sign out are easier to reach across screen sizes.
+
+2026-12-11
+Modified
+(*) Increased contrast for the Overview reminder quote and its caption in dark mode.
