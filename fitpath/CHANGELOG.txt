@@ -282,3 +282,8 @@ Added
 2026-12-03
 Modified
 (*) Changed sleep rating labels to Bad, Average, and Good with red, yellow, and green colors.
+
+
+2026-12-10
+Modified
+(*) Replaced the app, mobile, admin, and tab logos with the new FitPath road mark and wordmark.
