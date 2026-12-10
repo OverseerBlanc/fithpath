@@ -85,3 +85,8 @@ body{background:var(--bg);color:var(--ink)}
 .sidebar>.brand,.sidebar-label,.side-nav,.sidebar-bottom{flex-shrink:0}
 
 .profile-rhythm-card{margin-bottom:15px}
+
+/* Give stacked sections a consistent breathing space across pages. */
+.page>.panel+.panel,.page>.panel+.progress-grid,.page>.profile-rhythm-card+.profile-targets-card,.page>.profile-targets-card+.progress-grid,.page>.progress-grid+.table-panel{margin-top:16px}
+.page>.profile-rhythm-card,.page>.profile-targets-card{margin-bottom:0}
+@media(max-width:760px){.page>.panel+.panel,.page>.panel+.progress-grid,.page>.profile-rhythm-card+.profile-targets-card,.page>.profile-targets-card+.progress-grid,.page>.progress-grid+.table-panel{margin-top:12px}}

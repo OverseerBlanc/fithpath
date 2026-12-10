@@ -375,3 +375,7 @@ Modified
 2026-12-10
 Modified
 (*) Limited activity/workout editing to pending entries; prefilled pending editors and removed Edit from completed histories.
+
+2026-12-10
+Modified
+(*) Added consistent vertical spacing between stacked page sections, including Progress panels.
