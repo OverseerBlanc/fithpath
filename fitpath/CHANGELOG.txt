@@ -445,3 +445,15 @@ Added
 2026-12-11
 Modified
 (*) Fixed About dialog element-list selectors that blocked app startup.
+
+2026-12-11
+Modified
+(*) Centered the About the Team button beneath the sign-in note at all screen widths.
+
+2026-12-11
+Modified
+(*) Aligned the sign-in and footer privacy copy: logs are stored by FitPath and linked to the user account.
+
+2026-12-11
+Added
+(+) Added the six FitPath team members and their roles to the About the Team dialog.
