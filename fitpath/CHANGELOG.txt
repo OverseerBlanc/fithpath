@@ -312,3 +312,18 @@ Modified
 2026-12-10
 Modified
 (*) Hid distance for Gym, Yoga, and HIIT; added Gym set counts, Yoga style, and HIIT round details to activity logs.
+
+
+2026-12-10
+Modified
+(*) Replaced Swimming distance with an optional lap count in activity forms and history.
+
+
+2026-12-10
+Modified
+(*) Added a set-count field, saved every workout set, and added Pending workouts with a Done confirmation.
+
+
+2026-12-10
+Modified
+(*) Added a YouTube play logo to exercise tutorial buttons.

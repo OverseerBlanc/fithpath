@@ -71,7 +71,7 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS workout_sessions (
     id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     title TEXT NOT NULL, workout_date TEXT NOT NULL, duration_min INTEGER NOT NULL DEFAULT 0,
-    notes TEXT NOT NULL DEFAULT ''
+    notes TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'completed'
   );
   CREATE TABLE IF NOT EXISTS workout_sets (
     id INTEGER PRIMARY KEY, session_id INTEGER NOT NULL REFERENCES workout_sessions(id) ON DELETE CASCADE,
@@ -85,6 +85,7 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_workouts_user_date ON workout_sessions(user_id, workout_date);
 `);
 db.exec('CREATE TABLE IF NOT EXISTS profile_avatars (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, image_data BLOB NOT NULL, updated_at TEXT NOT NULL)');
+const workoutColumns=new Set(db.prepare('PRAGMA table_info(workout_sessions)').all().map(column=>column.name));if(!workoutColumns.has('status'))db.exec("ALTER TABLE workout_sessions ADD COLUMN status TEXT NOT NULL DEFAULT 'completed'");
 const activityColumns = new Set(db.prepare('PRAGMA table_info(activities)').all().map(column => column.name));
 for (const [name,declaration] of [['duration_unit',"TEXT NOT NULL DEFAULT 'minutes'"],['distance_unit',"TEXT NOT NULL DEFAULT 'km'"],['activity_detail','TEXT']]) { if (!activityColumns.has(name)) db.exec(`ALTER TABLE activities ADD COLUMN ${name} ${declaration}`); }
 const priorWaterTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='water_logs'").get();
@@ -373,7 +374,7 @@ function activityDistance(value, unit) {
   const km=raw===null?null:distanceUnit==='m'?raw/1000:distanceUnit==='mi'?raw*1.609344:raw;
   return {value:km===null?null:Number(km.toFixed(6)),unit:distanceUnit};
 }
-function activityDetail(type,value){if(type==='Gym'||type==='HIIT'){const label=type==='Gym'?'Sets completed':'Rounds completed',count=number(value,1,100,label,true);if(count===null)return '';if(!Number.isInteger(count))throw new ValidationError(`${label} must be a whole number.`);return String(count);}if(type==='Yoga'){const style=string(value,40,'Yoga style',true);if(style&&!/^[\p{L}]+(?:[ -][\p{L}]+)*$/u.test(style))throw new ValidationError('Yoga style can use letters, spaces, and hyphens only.');return style;}return '';}function goalUnit(metric) { return metric==='weight_kg'?'kg':metric==='workout_sessions'?'sessions per week':'minutes per week'; }
+function activityDetail(type,value){if(type==='Gym'||type==='HIIT'||type==='Swimming'){const label=type==='Gym'?'Sets completed':type==='HIIT'?'Rounds completed':'Laps completed',count=number(value,1,type==='Swimming'?10000:100,label,true);if(count===null)return '';if(!Number.isInteger(count))throw new ValidationError(`${label} must be a whole number.`);return String(count);}if(type==='Yoga'){const style=string(value,40,'Yoga style',true);if(style&&!/^[\p{L}]+(?:[ -][\p{L}]+)*$/u.test(style))throw new ValidationError('Yoga style can use letters, spaces, and hyphens only.');return style;}return '';}function goalUnit(metric) { return metric==='weight_kg'?'kg':metric==='workout_sessions'?'sessions per week':'minutes per week'; }
 function goalTarget(value,metric) { return number(value,1,metric==='weight_kg'?500:100000,'Target'); }
 function sleepQualityFromTimes(bedtime,waketime,targetHours=8){const [bedHour,bedMinute]=bedtime.split(':').map(Number),[wakeHour,wakeMinute]=waketime.split(':').map(Number);let minutes=wakeHour*60+wakeMinute-(bedHour*60+bedMinute);if(minutes<=0)minutes+=1440;const hours=minutes/60,deviation=Math.abs(hours-targetHours);return deviation<=1?5:deviation<=2?4:deviation<=3?3:deviation<=4?2:1;}
 function string(value, max, label, optional = false) { const s = String(value ?? '').trim(); if (!s && optional) return ''; if (!s || s.length > max) throw new ValidationError(`${label} is required and must be under ${max} characters.`); return s; }
@@ -392,12 +393,14 @@ function listLogs(userId, fromDate, toDate) {
   const meals = db.prepare(`SELECT fl.id,fl.food_id,fl.meal,fl.servings,fl.logged_at,f.name,f.serving,f.calories,f.protein,f.carbs,f.fat FROM food_logs fl JOIN foods f ON f.id=fl.food_id WHERE fl.user_id=? AND fl.logged_at BETWEEN ? AND ? ORDER BY fl.logged_at DESC`).all(userId,from,to);
   const body = db.prepare('SELECT * FROM body_metrics WHERE user_id=? AND logged_at BETWEEN ? AND ? ORDER BY logged_at DESC').all(userId,from,to);
   const sleep = db.prepare('SELECT * FROM sleep_logs WHERE user_id=? AND sleep_date BETWEEN ? AND ? ORDER BY sleep_date DESC').all(userId,fromDate,toDate);
-  const workouts = db.prepare(`SELECT ws.id,ws.user_id,ws.title,ws.workout_date,ws.notes,count(wset.id) AS set_count,coalesce(sum(wset.reps),0) AS total_reps FROM workout_sessions ws LEFT JOIN workout_sets wset ON wset.session_id=ws.id WHERE ws.user_id=? AND ws.workout_date BETWEEN ? AND ? GROUP BY ws.id ORDER BY ws.workout_date DESC,ws.id DESC`).all(userId,fromDate,toDate);
-  const workoutSets=db.prepare(`SELECT wset.session_id,wset.exercise_id,wset.reps,wset.weight_kg FROM workout_sets wset JOIN workout_sessions ws ON ws.id=wset.session_id WHERE ws.user_id=? AND ws.workout_date BETWEEN ? AND ? ORDER BY ws.workout_date DESC,ws.id DESC,wset.set_no`).all(userId,fromDate,toDate);
+const workouts = db.prepare(`SELECT ws.id,ws.user_id,ws.title,ws.workout_date,ws.notes,count(wset.id) AS set_count,coalesce(sum(wset.reps),0) AS total_reps FROM workout_sessions ws LEFT JOIN workout_sets wset ON wset.session_id=ws.id WHERE ws.user_id=? AND ws.status='completed' AND ws.workout_date BETWEEN ? AND ? GROUP BY ws.id ORDER BY ws.workout_date DESC,ws.id DESC`).all(userId,fromDate,toDate);
+  const pendingWorkouts = db.prepare(`SELECT ws.id,ws.user_id,ws.title,ws.workout_date,ws.notes,count(wset.id) AS set_count,coalesce(sum(wset.reps),0) AS total_reps FROM workout_sessions ws LEFT JOIN workout_sets wset ON wset.session_id=ws.id WHERE ws.user_id=? AND ws.status='pending' GROUP BY ws.id ORDER BY ws.workout_date DESC,ws.id DESC`).all(userId);
+  const workoutSets=db.prepare(`SELECT wset.session_id,wset.exercise_id,wset.reps,wset.weight_kg FROM workout_sets wset JOIN workout_sessions ws ON ws.id=wset.session_id WHERE ws.user_id=? AND (ws.status='pending' OR (ws.status='completed' AND ws.workout_date BETWEEN ? AND ?)) ORDER BY ws.workout_date DESC,ws.id DESC,wset.set_no`).all(userId,fromDate,toDate);
   const setsByWorkout=new Map();for(const set of workoutSets){if(!setsByWorkout.has(set.session_id))setsByWorkout.set(set.session_id,[]);setsByWorkout.get(set.session_id).push(set);}
   const workoutsWithSets=workouts.map(workout=>({...workout,sets:setsByWorkout.get(workout.id)||[]}));
+  const pendingWorkoutsWithSets=pendingWorkouts.map(workout=>({...workout,sets:setsByWorkout.get(workout.id)||[]}));
   const goals = db.prepare('SELECT * FROM goals WHERE user_id=? ORDER BY id DESC').all(userId);
-  return { activities, pending_activities:pendingActivities, meals, body, sleep, workouts:workoutsWithSets, goals };
+  return { activities, pending_activities:pendingActivities, meals, body, sleep, workouts:workoutsWithSets, pending_workouts:pendingWorkoutsWithSets, goals };
 }
 async function handle(req,res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -477,7 +480,7 @@ async function handle(req,res) {
         const weight=db.prepare('SELECT weight_kg,logged_at FROM body_metrics WHERE user_id=? ORDER BY logged_at DESC LIMIT 1').get(user.id) || null;
         const week=db.prepare(`SELECT activity_date date,coalesce(sum(duration_min),0) minutes,coalesce(sum(steps),0) steps FROM activities WHERE user_id=? AND status='completed' AND activity_date BETWEEN ? AND ? GROUP BY activity_date ORDER BY activity_date`).all(user.id,start,date);
         const recent=db.prepare(`SELECT id,activity_type,activity_date,duration_min,duration_unit,CASE duration_unit WHEN 'hours' THEN duration_min/60.0 ELSE duration_min END AS duration_value,distance_km,distance_unit,CASE distance_unit WHEN 'm' THEN distance_km*1000.0 WHEN 'mi' THEN distance_km/1.609344 ELSE distance_km END AS distance_value,intensity FROM activities WHERE user_id=? AND status='completed' ORDER BY activity_date DESC,id DESC LIMIT 5`).all(user.id);
-        const sessions=db.prepare('SELECT count(*) count FROM workout_sessions WHERE user_id=? AND workout_date BETWEEN ? AND ?').get(user.id,start,date).count;
+        const sessions=db.prepare("SELECT count(*) count FROM workout_sessions WHERE user_id=? AND status='completed' AND workout_date BETWEEN ? AND ?").get(user.id,start,date).count;
         return json(res,200,{date,user,activity:act,nutrition,weight,week,recent,workout_sessions:sessions});
       }
       if (route === '/api/logs' && req.method === 'GET') {
@@ -515,9 +518,9 @@ if (route === '/api/activities' && req.method === 'POST') {
       if (route === '/api/workouts' && req.method === 'POST') {
         const b=await readBody(req); const title=string(b.title,100,'Workout'); const date=validDate(b.date)?b.date:today(); const notes=string(b.notes,500,'Notes',true);
         const sets=Array.isArray(b.sets)?b.sets.slice(0,100):[]; if (!sets.length) throw new ValidationError('Add at least one exercise set.');
-        const add=db.prepare('INSERT INTO workout_sessions(user_id,title,workout_date,notes) VALUES(?,?,?,?)');
+        const add=db.prepare('INSERT INTO workout_sessions(user_id,title,workout_date,notes,status) VALUES(?,?,?,?,?)');
         const addSet=db.prepare('INSERT INTO workout_sets(session_id,exercise_id,set_no,reps,weight_kg,duration_sec,notes) VALUES(?,?,?,?,?,?,?)');
-        db.exec('BEGIN IMMEDIATE'); try { const result=add.run(user.id,title,date,notes); sets.forEach((s,i)=>{const eid=number(s.exercise_id,1,1000000,'Exercise');if(!db.prepare('SELECT id FROM exercises WHERE id=?').get(eid))throw new ValidationError('Choose a listed exercise.');addSet.run(result.lastInsertRowid,eid,i+1,number(s.reps,1,10000,'Reps'),number(s.weight_kg,0,2000,'Weight',true),number(s.duration_sec,0,86400,'Set duration',true),string(s.notes,250,'Set notes',true));});db.exec('COMMIT');} catch(e){db.exec('ROLLBACK');throw e;} return json(res,201,{ok:true});
+        db.exec('BEGIN IMMEDIATE'); try { const result=add.run(user.id,title,date,notes,'pending'); sets.forEach((s,i)=>{const eid=number(s.exercise_id,1,1000000,'Exercise');if(!db.prepare('SELECT id FROM exercises WHERE id=?').get(eid))throw new ValidationError('Choose a listed exercise.');addSet.run(result.lastInsertRowid,eid,i+1,number(s.reps,1,10000,'Reps'),number(s.weight_kg,0,2000,'Weight',true),number(s.duration_sec,0,86400,'Set duration',true),string(s.notes,250,'Set notes',true));});db.exec('COMMIT');} catch(e){db.exec('ROLLBACK');throw e;} return json(res,201,{ok:true});
       }
       const editMatch=route.match(/^\/api\/edit\/(activity|food|body|sleep|goal|workout)\/(\d+)$/);
       if(editMatch&&req.method==='PATCH'){
@@ -546,6 +549,8 @@ if (route === '/api/activities' && req.method === 'POST') {
       }
       const delMatch=route.match(/^\/api\/delete\/(activity|food|body|sleep|goal)\/(\d+)$/);
       if (delMatch && req.method === 'DELETE') return safeRecordDelete(delMatch[1],user.id,delMatch[2])?json(res,200,{ok:true}):json(res,404,{error:'Record not found.'});
+const completeWorkout=route.match(/^\/api\/workouts\/(\d+)\/complete$/);
+      if(completeWorkout&&req.method==='POST'){const result=db.prepare("UPDATE workout_sessions SET status='completed' WHERE id=? AND user_id=? AND status='pending'").run(Number(completeWorkout[1]),user.id);return result.changes?json(res,200,{ok:true}):json(res,404,{error:'Pending workout not found.'});}
       const workoutDelete=route.match(/^\/api\/workouts\/(\d+)$/);
       if (workoutDelete && req.method==='DELETE') { const result=db.prepare('DELETE FROM workout_sessions WHERE id=? AND user_id=?').run(Number(workoutDelete[1]),user.id);return result.changes?json(res,200,{ok:true}):json(res,404,{error:'Workout not found.'}); }
       if (route === '/api/admin/users' && req.method==='GET') {
