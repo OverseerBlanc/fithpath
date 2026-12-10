@@ -403,3 +403,7 @@ Modified
 2026-12-11
 Modified
 (*) Increased Food Library card text and added a saved dark mode toggle with matching dark styles to the admin dashboard.
+
+2026-12-11
+Modified
+(*) Styled the mobile hamburger button and navigation backdrop for dark mode.

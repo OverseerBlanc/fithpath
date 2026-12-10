@@ -122,3 +122,5 @@ body{background:var(--bg);color:var(--ink)}
  .weight-history{justify-content:center;gap:clamp(12px,2vw,24px)}.weight-point{flex:0 1 72px;max-width:72px}
 
 .food-card strong{font-size:13px}.food-card span{font-size:11px;line-height:1.5}
+
+:root[data-theme="dark"] .menu-toggle{background:#1a2420;border-color:#34443a;color:#d5e8da}:root[data-theme="dark"] .menu-toggle:hover,:root[data-theme="dark"] .menu-toggle:focus-visible{background:#26372e;color:#fff}:root[data-theme="dark"] .sidebar-backdrop{background:#050907b8}
