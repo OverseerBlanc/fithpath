@@ -79,3 +79,7 @@ body{background:var(--bg);color:var(--ink)}
 
 .exercise-card-footer{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:auto}
 .exercise-card .exercise-card-footer .exercise-tutorial{margin-top:0}
+
+/* Keep the full navigation reachable when the viewport is short. */
+.sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#98B59C transparent}
+.sidebar>.brand,.sidebar-label,.side-nav,.sidebar-bottom{flex-shrink:0}

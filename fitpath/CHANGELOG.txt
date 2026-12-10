@@ -351,3 +351,7 @@ Modified
 2026-12-10
 Modified
 (*) Moved exercise difficulty badges above the tutorial button on each library card.
+
+2026-12-10
+Modified
+(*) Made the sidebar scrollable so Sign out remains reachable on short screens.
