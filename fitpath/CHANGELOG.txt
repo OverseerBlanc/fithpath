@@ -327,3 +327,7 @@ Modified
 2026-12-10
 Modified
 (*) Added a YouTube play logo to exercise tutorial buttons.
+
+2026-12-10
+Modified
+(*) Applied the Forest Marble palette to page backgrounds, cards, navigation, forms, and admin surfaces.
