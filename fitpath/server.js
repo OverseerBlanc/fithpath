@@ -380,7 +380,7 @@ function string(value, max, label, optional = false) { const s = String(value ??
 const today = () => new Date().toISOString().slice(0,10);
 function localTimestamp(date = today()) { return `${date}T${new Date().toISOString().slice(11,19)}Z`; }
 function safeRecordDelete(table, userId, id) {
-  const allowed = { activities:'activities', food:'food_logs', body:'body_metrics', sleep:'sleep_logs', goal:'goals' };
+  const allowed = { activity:'activities', activities:'activities', food:'food_logs', body:'body_metrics', sleep:'sleep_logs', goal:'goals' };
   const target = allowed[table]; if (!target) return false;
   const field = table === 'sleep' ? 'sleep_date' : 'logged_at';
   return db.prepare(`DELETE FROM ${target} WHERE id=? AND user_id=?`).run(Number(id), userId).changes > 0;

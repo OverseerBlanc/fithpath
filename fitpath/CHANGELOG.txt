@@ -292,3 +292,18 @@ Modified
 2026-12-10
 Modified
 (*) Added Underweight, Healthy weight, Overweight, and Obesity labels to BMI displays and live previews.
+
+
+2026-12-10
+Modified
+(*) Renamed the BMI category label from Obesity to Obese.
+
+
+2026-12-10
+Modified
+(*) Fixed workout deletion to use the supported API route.
+
+
+2026-12-10
+Modified
+(*) Fixed activity deletion by mapping the singular route to the activities table.
