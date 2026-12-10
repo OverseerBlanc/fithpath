@@ -379,3 +379,7 @@ Modified
 2026-12-10
 Modified
 (*) Added consistent vertical spacing between stacked page sections, including Progress panels.
+
+2026-12-10
+Modified
+(*) Fixed dark-mode colors for action buttons, form controls, badges, profile data cards, and dashboard surfaces.

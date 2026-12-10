@@ -90,3 +90,19 @@ body{background:var(--bg);color:var(--ink)}
 .page>.panel+.panel,.page>.panel+.progress-grid,.page>.profile-rhythm-card+.profile-targets-card,.page>.profile-targets-card+.progress-grid,.page>.progress-grid+.table-panel{margin-top:16px}
 .page>.profile-rhythm-card,.page>.profile-targets-card{margin-bottom:0}
 @media(max-width:760px){.page>.panel+.panel,.page>.panel+.progress-grid,.page>.profile-rhythm-card+.profile-targets-card,.page>.profile-targets-card+.progress-grid,.page>.progress-grid+.table-panel{margin-top:12px}}
+/* Dark theme coverage for remaining action controls and data surfaces. */
+:root[data-theme="dark"] .edit-button,:root[data-theme="dark"] .photo-action,:root[data-theme="dark"] .button.secondary{background:#26372e;border-color:#34443a;color:#b8d7c0}
+:root[data-theme="dark"] .edit-button:hover,:root[data-theme="dark"] .photo-action:hover{background:#30483a}
+:root[data-theme="dark"] .delete-button,:root[data-theme="dark"] .photo-remove{background:#432c2a;color:#f0b0a5}
+:root[data-theme="dark"] .profile-rhythm-item,:root[data-theme="dark"] .sleep-rating-preview,:root[data-theme="dark"] .goal-preview-row,:root[data-theme="dark"] .goal-meter,:root[data-theme="dark"] .target-card,:root[data-theme="dark"] .profile-detail-card{background:#202c26;border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] .status-badge,:root[data-theme="dark"] .meal-tag,:root[data-theme="dark"] .unit-tag{background:#29372f;color:#b8cbbd}
+:root[data-theme="dark"] .status-badge.hard{background:#482e2a;color:#f0b0a5}
+:root[data-theme="dark"] .status-badge.easy{background:#273644;color:#b0cce0}
+:root[data-theme="dark"] .stat-icon.mint,:root[data-theme="dark"] .list-icon{background:#263b31;color:#a9d4b4}
+:root[data-theme="dark"] .stat-icon.peach{background:#433329;color:#e8b18b}
+:root[data-theme="dark"] .stat-icon.blue{background:#293a46;color:#a7cce2}
+:root[data-theme="dark"] .stat-icon.lavender{background:#393249;color:#c5b5e5}
+:root[data-theme="dark"] .mini-add{background:#293a46;color:#a7cce2}
+:root[data-theme="dark"] .button.primary{background:#3f6b4a;color:#f6f5f0}
+:root[data-theme="dark"] .button.primary:hover{background:#4b7b57}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{color:var(--ink);color-scheme:dark}
