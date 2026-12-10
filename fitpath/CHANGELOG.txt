@@ -427,3 +427,13 @@ Modified
 2026-12-11
 Modified
 (*) Increased contrast for the Overview reminder quote and its caption in dark mode.
+
+2026-12-11
+Added
+(+) Added FITPATH_FEATURES.txt describing current user and admin features, workflows, data, and limitations.
+Modified
+(*) Linked the feature descriptions from the README and corrected its admin-dashboard summary.
+
+2026-12-11
+Modified
+(*) Removed manual step entry and step summaries; expanded HIIT to High-intensity interval training while keeping existing activity records compatible.

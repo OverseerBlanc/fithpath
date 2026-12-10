@@ -1,0 +1,209 @@
+﻿# FITPATH — FEATURE EXPLANATION
+
+## What is FitPath?
+
+FitPath is a fitness and wellness tracking website that helps users monitor their daily activities, workouts, nutrition, sleep, and personal fitness goals in one place.
+
+## 1. Account Access
+
+Users can create their own accounts and securely sign in to access their personal fitness records.
+
+- Register using personal information, email, and password.
+- Passwords must contain at least 10 characters.
+- Users must be at least 18 years old to register.
+- BMI is automatically calculated using height and weight.
+- Users can sign in and sign out of their accounts.
+
+## 2. Overview
+
+The Overview serves as the main dashboard, providing a quick summary of the user's daily fitness progress.
+
+- Daily physical activity.
+- Daily calorie and protein intake.
+- Latest recorded weight.
+- Seven-day activity chart.
+- Recent activities.
+- Personal goals and their progress.
+
+The information automatically updates based on the user's saved records.
+
+## 3. Activity
+
+The Activity page allows users to record their physical activities.
+
+Supported activities include:
+
+- Walking
+- Running
+- Cycling
+- Swimming
+- Gym
+- Yoga
+- High-intensity interval training
+- Other physical activities
+
+Users can record the duration, distance, intensity, and additional notes. FitPath does not ask users to count steps.
+
+Activities are initially marked as **Pending**, allowing users to edit or delete them. Once marked as **Done**, they are transferred to Activity History.
+
+The page also provides a summary of activities performed within the last seven days.
+
+## 4. Workouts
+
+The Workouts page helps users explore exercises and record their strength-training sessions.
+
+### Exercise Library
+
+- Browse different exercises.
+- View targeted muscle groups.
+- Check required equipment and difficulty levels.
+- Read exercise instructions.
+- Find video tutorials through YouTube.
+
+### Workout Logging
+
+Users can record their workouts, including:
+
+- Workout name and date.
+- Exercises performed.
+- Number of sets and repetitions.
+- Weight used, when applicable.
+- Additional notes.
+
+Workout sessions remain pending until the user marks them as completed.
+
+## 5. Nutrition
+
+The Nutrition page helps users monitor their daily food intake.
+
+Users can record food under four meal categories:
+
+- Breakfast
+- Lunch
+- Dinner
+- Snack
+
+FitPath automatically estimates the nutritional content of logged food, including:
+
+- Calories
+- Protein
+- Carbohydrates
+- Fat
+
+Users can also search the Food Library, sort foods by calories or protein, and edit or delete their meal records.
+
+Nutritional values are estimates based on the selected food and serving size.
+
+## 6. Progress
+
+The Progress page allows users to monitor their fitness journey and personal goals.
+
+### Your Activity Rhythm
+
+Displays the user's weekly active minutes and completed workouts compared to their personal targets.
+
+### Personal Targets
+
+Users can customize their targets for:
+
+- Daily calorie intake.
+- Weekly workout sessions.
+- Weekly active minutes.
+- Nightly sleep duration.
+
+### Goals in Progress
+
+Users can create personal goals related to physical activity, body weight, or workout sessions. They can also set optional deadlines.
+
+Goal progress automatically updates based on the user's recorded information.
+
+### Weight History and Body Log
+
+Users can record and monitor their:
+
+- Body weight
+- Waist measurements
+- Hip measurements
+
+Weight history is displayed through a chart to help users observe changes over time.
+
+## 7. Sleep & Wellness
+
+The Sleep & Wellness page helps users monitor their sleeping habits.
+
+Users can record:
+
+- Sleep date.
+- Bedtime.
+- Wake-up time.
+- Energy level.
+- Additional notes.
+
+FitPath automatically calculates sleep duration and provides a sleep rating from 1 to 5 based on the user's sleep target.
+
+The rating is a general wellness guide and is not a medical assessment.
+
+## 8. Profile
+
+The Profile page allows users to view and manage their personal information.
+
+Users can:
+
+- View and update personal details.
+- Change their profile picture.
+- Update their height and weight.
+- View their age and BMI classification.
+- View their account type and membership date.
+
+## 9. Settings
+
+The Settings page allows users to manage their account preferences.
+
+- Switch between Light Mode and Dark Mode.
+- Save appearance preferences.
+- Permanently delete their account and associated fitness records.
+
+Account deletion requires confirmation and cannot be undone.
+
+## 10. Admin Dashboard
+
+The Admin Dashboard is exclusively available to authorized administrators.
+
+Administrators can:
+
+- View the total number of registered accounts.
+- View activity and workout statistics.
+- Search and filter user accounts.
+- View account information and recent activity.
+- Delete non-administrator accounts.
+- Review recent administrative actions.
+- Switch between Light Mode and Dark Mode.
+
+Deleted accounts cannot be restored.
+
+## 11. Data Storage
+
+FitPath uses an SQLite database to store user accounts, fitness records, personal goals, preferences, and profile pictures.
+
+Each user's information is associated with their own account.
+
+The local development database and the online database are separate. The online website requires persistent storage to prevent data loss during server restarts or replacements.
+
+## 12. System Limitations
+
+FitPath currently does not support:
+
+- Automatic activity or step tracking.
+- GPS tracking.
+- Smartwatch or wearable device integration.
+- Automatic sleep tracking.
+- Email verification.
+- Password recovery.
+
+All fitness and wellness records must be entered manually by the user.
+
+FitPath is designed for personal fitness and wellness monitoring and is not a replacement for professional medical advice.
+
+## Conclusion
+
+FitPath provides a centralized platform where users can organize their fitness activities, monitor their wellness, and track their personal goals through a simple and accessible website.

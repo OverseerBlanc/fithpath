@@ -1,6 +1,8 @@
-﻿# Fitpath
+# Fitpath
 
 Fitpath is a responsive fitness tracker built with browser JavaScript, Node.js, and SQLite. It supports activity, workout, nutrition, body, sleep, and goal logs. User accounts use password hashing.
+
+For a description of the current website features, see FITPATH_FEATURES.txt in this folder.
 
 ## Run on a Windows 10 school computer
 
