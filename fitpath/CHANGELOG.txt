@@ -355,3 +355,7 @@ Modified
 2026-12-10
 Modified
 (*) Made the sidebar scrollable so Sign out remains reachable on short screens.
+
+2026-12-10
+Modified
+(*) Moved Personal Targets from Profile to Progress while keeping account-based saving.
