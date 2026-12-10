@@ -437,3 +437,7 @@ Modified
 2026-12-11
 Modified
 (*) Removed manual step entry and step summaries; expanded HIIT to High-intensity interval training while keeping existing activity records compatible.
+
+2026-12-11
+Added
+(+) Added responsive About the Team buttons to the sign-in screen and app footer with a small accessible information dialog.

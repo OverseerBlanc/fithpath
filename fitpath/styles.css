@@ -140,3 +140,7 @@ body{background:var(--bg);color:var(--ink)}
 :root[data-theme="dark"] .sidebar{scrollbar-color:#43594a transparent}
 
 :root[data-theme="dark"] .quote-card p{color:#d5e2d7}:root[data-theme="dark"] .quote-credit{color:#b5c6b8}:root[data-theme="dark"] .quote-decoration{color:#526e58}:root[data-theme="dark"] .quote-card>span:first-child{color:#b5ccad}
+
+.about-team-link{padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--green);font-size:10px;font-weight:700;line-height:1.35}.about-team-link:hover{background:#eaf2ec;color:var(--green-dark)}.auth-about-link{align-self:center;margin-top:8px}.about-team-dialog{max-width:480px}.about-team-copy{margin:16px 0 10px;color:#52645a;font-size:13px;line-height:1.65}.about-team-note{margin:0;color:#879189;font-size:11px;line-height:1.5}.app-footer .about-team-link{flex:none;padding:4px 7px;font-size:8px}.app-footer{flex-wrap:wrap}.app-footer .local-data-note{margin-left:auto}
+:root[data-theme="dark"] .about-team-link{border-color:#43594a;background:#26372e;color:#c5dccb}:root[data-theme="dark"] .about-team-link:hover{background:#30483a;color:#fff}:root[data-theme="dark"] .about-team-copy,:root[data-theme="dark"] .about-team-note{color:#b6c3ba}
+@media(max-width:480px){.app-footer{justify-content:space-between;row-gap:8px}.app-footer .local-data-note{display:none}.app-footer .about-team-link{margin-left:auto}}
