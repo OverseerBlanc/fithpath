@@ -335,3 +335,7 @@ Modified
 2026-12-10
 Modified
 (*) Renamed the workout form section from Exercise sets to Exercise List.
+
+2026-12-10
+Modified
+(*) Aligned exercise tutorial buttons and added per-exercise set counts beside reps and optional weight.

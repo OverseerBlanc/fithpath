@@ -66,3 +66,12 @@ body{background:var(--bg);color:var(--ink)}
 .food-card,.entry-dialog,.confirm-dialog,.profile-detail-card,.target-card{background:#F6F5F0}
 .icon-button,.panel-head select,.table-panel select,.search-input,input,select,textarea{background-color:#F6F5F0}
 .button.primary{background:#3F6B4A}.button.primary:hover{background:#1E2B22}
+
+/* Keep tutorial actions aligned regardless of exercise description length. */
+.exercise-card{display:flex;flex-direction:column;height:100%;min-width:0}
+.exercise-card>p{flex:1 0 auto}
+.exercise-card .exercise-tutorial{align-self:flex-start;margin-top:auto}
+/* Each workout row is one exercise with its own sets, reps, and optional load. */
+.set-row{grid-template-columns:minmax(120px,1.45fr) minmax(54px,.48fr) minmax(58px,.55fr) minmax(54px,.48fr)}
+.set-row.no-external-load{grid-template-columns:minmax(120px,1.45fr) minmax(54px,.48fr) minmax(58px,.55fr)}
+@media(max-width:520px){.set-row,.set-row.no-external-load{grid-template-columns:minmax(0,1.35fr) minmax(58px,.65fr)}}
