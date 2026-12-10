@@ -367,3 +367,11 @@ Modified
 2026-12-10
 Modified
 (*) Showed saved Personal Targets as named, live goal progress in Progress and Overview using existing logs.
+
+2026-12-10
+Modified
+(*) Enabled editing pending workouts by resolving records from both pending and completed workout lists.
+
+2026-12-10
+Modified
+(*) Limited activity/workout editing to pending entries; prefilled pending editors and removed Edit from completed histories.

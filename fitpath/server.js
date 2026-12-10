@@ -526,7 +526,7 @@ if (route === '/api/activities' && req.method === 'POST') {
       if(editMatch&&req.method==='PATCH'){
         const [,kind,idText]=editMatch,id=Number(idText),b=await readBody(req);
         const table={activity:'activities',food:'food_logs',body:'body_metrics',sleep:'sleep_logs',goal:'goals',workout:'workout_sessions'}[kind];
-        if(!db.prepare(`SELECT id FROM ${table} WHERE id=? AND user_id=?`).get(id,user.id))return json(res,404,{error:'Record not found.'});
+        if(!db.prepare(`SELECT id FROM ${table} WHERE id=? AND user_id=?`).get(id,user.id))return json(res,404,{error:'Record not found.'});if((kind==='activity'||kind==='workout')&&!db.prepare('SELECT id FROM '+table+' WHERE id=? AND user_id=? AND status=\'pending\'').get(id,user.id))return json(res,404,{error:'Only pending records can be edited.'});
         if(kind==='activity'){
           if(!validDate(b.date))throw new ValidationError('Choose a valid activity date.');const type=b.type==='Other'?`Other: ${string(b.other_activity,33,'Activity description')}`:string(b.type,40,'Activity'),duration=activityDuration(b.duration,b.duration_unit),distance=activityDistance(b.distance,b.distance_unit),steps=number(b.steps,0,200000,'Steps',true),intensity=['Easy','Moderate','Hard'].includes(b.intensity)?b.intensity:'Moderate',notes=string(b.notes,500,'Notes',true);
           db.prepare('UPDATE activities SET activity_type=?,activity_date=?,duration_min=?,duration_unit=?,distance_km=?,distance_unit=?,steps=?,intensity=?,notes=?,activity_detail=? WHERE id=? AND user_id=?').run(type,b.date,duration.value,duration.unit,distance.value,distance.unit,steps,intensity,notes,activityDetail(b.type,b.activity_detail),id,user.id);
