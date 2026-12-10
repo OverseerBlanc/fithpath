@@ -287,3 +287,8 @@ Modified
 2026-12-10
 Modified
 (*) Replaced the app, mobile, admin, and tab logos with the new FitPath road mark and wordmark.
+
+
+2026-12-10
+Modified
+(*) Added Underweight, Healthy weight, Overweight, and Obesity labels to BMI displays and live previews.
