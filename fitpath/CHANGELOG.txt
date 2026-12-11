@@ -485,3 +485,7 @@ Modified
 2026-12-11
 Modified
 (*) Renamed the BMI category Healthy weight to Normal.
+
+2026-12-11
+Added
+(+) Added a workout encouragement panel beside the weekly session summary.
