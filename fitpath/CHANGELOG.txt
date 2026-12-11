@@ -481,3 +481,7 @@ Modified
 2026-12-11
 Modified
 (*) Adjusted the mobile food library to two columns with flexible card heights to prevent text overlap.
+
+2026-12-11
+Modified
+(*) Renamed the BMI category Healthy weight to Normal.
