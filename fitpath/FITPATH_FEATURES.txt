@@ -1,4 +1,4 @@
-﻿# FITPATH — FEATURE EXPLANATION
+# FITPATH — FEATURE EXPLANATION
 
 ## What is FitPath?
 
@@ -10,7 +10,7 @@ Users can create their own accounts and securely sign in to access their persona
 
 - Register using personal information, email, and password.
 - Passwords must contain at least 10 characters.
-- Users must be at least 18 years old to register.
+- Users must be at least 13 years old to register.
 - BMI is automatically calculated using height and weight.
 - Users can sign in and sign out of their accounts.
 

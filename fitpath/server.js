@@ -338,11 +338,11 @@ function currentUser(req) {
 }
 const requireAuth = (req,res) => { const user = currentUser(req); if (!user) { json(res,401,{error:'Please sign in to continue.'}); return null; } return user; };
 function validDate(s) { if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(`${s}T00:00:00Z`);return !Number.isNaN(d.valueOf())&&d.toISOString().slice(0,10)===s; }
-function isAtLeast18(birthDate) {
+function isAtLeast13(birthDate) {
   const birth=new Date(`${birthDate}T00:00:00Z`),now=new Date();
   let age=now.getUTCFullYear()-birth.getUTCFullYear();
   if(now.getUTCMonth()<birth.getUTCMonth()||(now.getUTCMonth()===birth.getUTCMonth()&&now.getUTCDate()<birth.getUTCDate()))age--;
-  return age>=18;
+  return age>=13;
 }
 function number(value, min, max, label, optional = false) {
   if ((value === '' || value == null) && optional) return null;
@@ -425,7 +425,7 @@ async function handle(req,res) {
   try {
     if (route.startsWith('/api/')) {
       if (route === '/api/register' && req.method === 'POST') {
-        const body=await readBody(req);const name=string(body.name,80,'Name');if(!/^[\p{L}]+(?: +[\p{L}]+)*$/u.test(name))return json(res,400,{error:'Your name can contain letters and spaces only.'});const birthDate=String(body.birth_date??'');if(!validDate(birthDate))return json(res,400,{error:'Enter a valid date of birth.'});if(!isAtLeast18(birthDate))return json(res,400,{error:'You must be at least 18 to create an account.'});const email=string(body.email,254,'Email').toLowerCase();
+        const body=await readBody(req);const name=string(body.name,80,'Name');if(!/^[\p{L}]+(?: +[\p{L}]+)*$/u.test(name))return json(res,400,{error:'Your name can contain letters and spaces only.'});const birthDate=String(body.birth_date??'');if(!validDate(birthDate))return json(res,400,{error:'Enter a valid date of birth.'});if(!isAtLeast13(birthDate))return json(res,400,{error:'You must be at least 13 to create an account.'});const email=string(body.email,254,'Email').toLowerCase();
         if(!isValidEmailAddress(email))return json(res,400,{error:'Enter a valid email address, such as name@example.com.'});
         if(typeof body.password!=='string'||body.password.length<10||body.password.length>200)return json(res,400,{error:'Password must be at least 10 characters.'});
         if(body.password!==body.confirm_password)return json(res,400,{error:'Passwords do not match.'});
@@ -465,7 +465,7 @@ async function handle(req,res) {
       if (route === '/api/profile/details' && req.method === 'PATCH') {
         const b=await readBody(req);const name=string(b.name,80,'Name');if(!/^[\p{L}]+(?: +[\p{L}]+)*$/u.test(name))throw new ValidationError('Your name can contain letters and spaces only.');
         const gender=string(b.gender,40,'Gender');if(!['Female','Male'].includes(gender))throw new ValidationError('Choose a gender option.');
-        const birthDate=String(b.birth_date??'');if(!validDate(birthDate))throw new ValidationError('Enter a valid date of birth.');if(!isAtLeast18(birthDate))throw new ValidationError('Your date of birth must show that you are at least 18.');
+        const birthDate=String(b.birth_date??'');if(!validDate(birthDate))throw new ValidationError('Enter a valid date of birth.');if(!isAtLeast13(birthDate))throw new ValidationError('Your date of birth must show that you are at least 13.');
         const height=number(b.height_cm,100,250,'Height'),weight=number(b.weight_kg,20,500,'Weight'),bmi=Number((weight/((height/100)**2)).toFixed(1));
         db.prepare('UPDATE users SET name=?,gender=?,birth_date=?,height_cm=?,weight_kg=?,bmi=? WHERE id=?').run(name,gender,birthDate,height,weight,bmi,user.id);
         const updated=db.prepare('SELECT id,name,email,role,steps_goal,calories_goal,weekly_workout_goal,weekly_active_minutes_goal,sleep_goal_hours,gender,height_cm,weight_kg,bmi,birth_date,created_at,theme,(SELECT updated_at FROM profile_avatars WHERE user_id=users.id) AS avatar_updated_at FROM users WHERE id=?').get(user.id);

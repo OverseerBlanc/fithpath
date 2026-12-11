@@ -489,3 +489,7 @@ Modified
 2026-12-11
 Added
 (+) Added a workout encouragement panel beside the weekly session summary.
+
+2026-12-11
+Modified
+(*) Changed the minimum age for signup and profile birth dates from 18 to 13.
