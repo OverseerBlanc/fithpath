@@ -457,3 +457,7 @@ Modified
 2026-12-11
 Added
 (+) Added the six FitPath team members and their roles to the About the Team dialog.
+
+2026-12-11
+Modified
+(*) Moved the weekly strength-session count to Workouts and rebalanced Activity spacing for its two remaining stats.
