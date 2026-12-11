@@ -461,3 +461,7 @@ Added
 2026-12-11
 Modified
 (*) Moved the weekly strength-session count to Workouts and rebalanced Activity spacing for its two remaining stats.
+
+2026-12-11
+Modified
+(*) Moved the in-app About the Team button from the footer to Settings; kept the sign-in button.
