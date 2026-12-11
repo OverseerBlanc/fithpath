@@ -465,3 +465,11 @@ Modified
 2026-12-11
 Modified
 (*) Moved the in-app About the Team button from the footer to Settings; kept the sign-in button.
+
+2026-12-11
+Modified
+(*) Moved Dean Benhur N. Acala below Jahmina and changed his role to Backend, removing Documentation.
+
+2026-12-11
+Modified
+(*) Moved Jahmina Gem S. Banagan below Leonel and changed her role to Documentation.
