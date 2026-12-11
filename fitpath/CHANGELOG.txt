@@ -473,3 +473,11 @@ Modified
 2026-12-11
 Modified
 (*) Moved Jahmina Gem S. Banagan below Leonel and changed her role to Documentation.
+
+2026-12-11
+Modified
+(*) Changed the exercise set-count placeholder from e.g. 3 to Sets.
+
+2026-12-11
+Modified
+(*) Adjusted the mobile food library to two columns with flexible card heights to prevent text overlap.
